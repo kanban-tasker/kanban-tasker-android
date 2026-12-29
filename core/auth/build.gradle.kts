@@ -30,6 +30,14 @@ dependencies {
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.browser)
     implementation(libs.msal)
+    constraints {
+        implementation(libs.httpcore5) {
+            because("MSAL requests an older HTTP Core affected by GHSA-hf6x-8p5f-cgmf")
+        }
+        implementation(libs.opentelemetry.api) {
+            because("MSAL requests an older OpenTelemetry API affected by GHSA-ccrj-gw8r-854m")
+        }
+    }
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)

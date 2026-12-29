@@ -86,7 +86,11 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `com.squareup.retrofit2:converter-kotlinx-serialization` | 3.0.0 | Catalog reference | The Apache Software License, Version 2.0 |
 | `com.squareup.retrofit2:retrofit` | 3.0.0 | Catalog reference | The Apache Software License, Version 2.0 |
 | `io.mockk:mockk` | 1.14.5 | Catalog reference | Apache License, Version 2.0 |
+| `io.opentelemetry:opentelemetry-api` | 1.67.0 | MSAL runtime constraint | Apache-2.0 |
+| `io.opentelemetry:opentelemetry-common` | 1.67.0 | MSAL runtime dependency | Apache-2.0 |
+| `io.opentelemetry:opentelemetry-context` | 1.67.0 | MSAL runtime dependency | Apache-2.0 |
 | `junit:junit` | 4.13.2 | Build or project / Catalog reference | Eclipse Public License 1.0 |
+| `org.apache.httpcomponents.core5:httpcore5` | 5.4.3 | MSAL runtime constraint | Apache-2.0 |
 | `org.commonmark:commonmark` | 0.29.0 | Catalog reference | BSD-2-Clause |
 | `org.commonmark:commonmark-ext-autolink` | 0.29.0 | Catalog reference | See package metadata |
 | `org.commonmark:commonmark-ext-gfm-strikethrough` | 0.29.0 | Catalog reference | See package metadata |
