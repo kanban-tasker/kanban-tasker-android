@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PrivacyTip
@@ -29,6 +30,10 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -97,6 +102,8 @@ internal fun AboutSettings(
     about: AccountAboutInfo,
     actions: AccountSettingsActions,
 ) {
+    var showNotices by rememberSaveable { mutableStateOf(false) }
+    if (showNotices) NoticeDialog { showNotices = false }
     SettingsSection("About") {
         ListItem(
             headlineContent = { Text(about.appName) },
@@ -116,6 +123,7 @@ internal fun AboutSettings(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
         WhatsNewSettings(about)
+        AboutDestination("Licenses and notices", Icons.Outlined.Description, { showNotices = true })
         actions.openPrivacy?.let { AboutDestination("Privacy policy", Icons.Outlined.PrivacyTip, it) }
         actions.openSupport?.let { AboutDestination("Support", Icons.Outlined.SupportAgent, it) }
         if (about.reviewAvailable) {

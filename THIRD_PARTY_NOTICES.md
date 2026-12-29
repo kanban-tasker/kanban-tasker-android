@@ -78,6 +78,7 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `com.google.firebase:firebase-bom` | 34.16.0 | Catalog reference | The Apache Software License, Version 2.0 |
 | `com.google.firebase:firebase-messaging` | Platform-managed | Catalog reference | See package metadata |
 | `com.google.protobuf:protobuf-javalite` | 4.32.0 | Catalog reference | See package metadata |
+| `com.google.protobuf:protoc` | 4.32.0 | Build tool (Protocol Buffers compiler) | [BSD-3-Clause](https://github.com/protocolbuffers/protobuf/blob/v32.0/LICENSE) |
 | `com.microsoft.identity.client:msal` | 8.4.1 | Catalog reference | MIT License |
 | `com.squareup.okhttp3:logging-interceptor` | Platform-managed | Catalog reference | See package metadata |
 | `com.squareup.okhttp3:okhttp` | Platform-managed | Catalog reference | See package metadata |

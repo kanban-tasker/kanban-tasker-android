@@ -26,3 +26,39 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
 }
+
+/** Package only the reviewed documents, without adding the checkout to the asset search path. */
+abstract class PackageAttributions : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val documents: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun packageDocuments() {
+        documents.forEach { check(it.isFile && it.length() > 0) { "Missing attribution file: " + it.name } }
+        files.sync {
+            from(documents)
+            into(output)
+            eachFile { path = "notices/" + name }
+        }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val suffix = variant.name.replaceFirstChar { it.uppercase() }
+    val prepare =
+        tasks.register<PackageAttributions>("package" + suffix + "Attributions") {
+            documents.from(
+                rootProject.file("LICENSE.txt"),
+                rootProject.file("THIRD_PARTY_NOTICES.md"),
+                rootProject.file("THIRD_PARTY_LICENSES.txt"),
+            )
+        }
+    variant.sources.assets?.addGeneratedSourceDirectory(prepare, PackageAttributions::output)
+}

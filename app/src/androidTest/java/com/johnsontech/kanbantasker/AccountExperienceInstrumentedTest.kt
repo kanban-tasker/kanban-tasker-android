@@ -168,6 +168,41 @@ class AccountExperienceInstrumentedTest {
     }
 
     @Test
+    fun independentSettingsOpenAllThreeOfflineNoticesWithoutCommerce() {
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalCommerceVisible provides false) {
+                    AccountSettingsScreen(
+                        state = AccountSettingsUiState(user = user(), loading = false),
+                        actions = settingsActions(),
+                        onBack = {},
+                        hostedProviders = false,
+                    )
+                }
+            }
+        }
+
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Licenses and notices"))
+        compose.onNodeWithText("Licenses and notices").performClick()
+        val documents =
+            mapOf(
+                "Project license" to "MIT License",
+                "Dependency notices" to "# Third-party notices",
+                "Third-party licenses" to "Third-party license and notice texts",
+            )
+        documents.forEach { (label, heading) ->
+            compose.onNodeWithText(label).performClick()
+            compose.waitUntil(timeoutMillis = 10_000) {
+                compose.onAllNodesWithText(heading, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(heading, substring = true).assertIsDisplayed()
+            compose.onNodeWithText("Back").performClick()
+        }
+        compose.onNodeWithText("Close").performClick()
+        compose.onAllNodesWithText("Project license").assertCountEquals(0)
+    }
+
+    @Test
     fun configuredDestinationsOpenOnlyTheirOwnActions() {
         val visits = mutableListOf<String>()
         compose.setContent {
