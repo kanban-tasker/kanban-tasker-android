@@ -100,3 +100,20 @@ jobs:
           done
           adb shell am instrument -w -e class com.johnsontech.kanbantasker.ApplicationIdentityInstrumentedTest,com.johnsontech.kanbantasker.BillingAccessPresentationInstrumentedTest,com.johnsontech.kanbantasker.AccountExperienceInstrumentedTest,com.johnsontech.kanbantasker.SignInScreenInstrumentedTest,com.johnsontech.kanbantasker.IndependentAppleLoginInstrumentedTest,com.johnsontech.kanbantasker.DeleteAccountScreenInstrumentedTest org.example.boards.community.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/instrumentation.txt"
           grep -E 'OK \((2[8-9]|[3-9][0-9]|[1-9][0-9]{2,}) tests\)' "$RUNNER_TEMP/instrumentation.txt"
+          # Keep this separate so unrelated account tests cannot hide a missing Kora suite.
+          adb shell am instrument -w -r \
+            -e class com.johnsontech.kanbantasker.KoraDestinationSeparationInstrumentedTest \
+            org.example.boards.community.test/androidx.test.runner.AndroidJUnitRunner \
+            | tr -d '\r' | tee "$RUNNER_TEMP/kora.txt"
+          awk '
+            /^INSTRUMENTATION_STATUS: test=/ { current = $0 }
+            /^INSTRUMENTATION_STATUS_CODE: / {
+              if ($2 == 0) {
+                passed++
+                if (current == "INSTRUMENTATION_STATUS: test=unmeteredDraftCanSendWithoutCreditOrEstimateControls") unmetered = 1
+              } else if ($2 != 1) failed = 1
+              current = ""
+            }
+            /^INSTRUMENTATION_CODE: -1$/ { finished = 1 }
+            END { exit !(finished && !failed && unmetered && passed >= 11) }
+          ' "$RUNNER_TEMP/kora.txt"
