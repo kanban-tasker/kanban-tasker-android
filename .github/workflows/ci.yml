@@ -1,0 +1,102 @@
+name: Community verification
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Provision local SDK and test device
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'ndk;27.2.12479018' 'emulator' 'system-images;android-33;aosp_atd;x86_64'
+          sudo chown "$USER" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n community -k 'system-images;android-33;aosp_atd;x86_64' --device pixel_6 --path "$ANDROID_AVD_HOME/community.avd"
+          test -s "$ANDROID_AVD_HOME/community.avd/config.ini"
+          # Some SDK tool versions put the index outside the emulator's search path.
+          printf 'avd.ini.encoding=UTF-8\npath=%s/community.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/community.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx community
+      - name: Build the app and instrumentation APKs and run unit tests
+        run: |
+          # Release this job's dependency transforms before the emulator allocates userdata.
+          export GRADLE_USER_HOME="$(mktemp -d "$RUNNER_TEMP/gradle.XXXXXXXX")"
+          # Conflicting project properties must neither enable managed variants nor configure their callbacks.
+          ./gradlew --no-daemon -PBOARDS_OFFICIAL=true -PKANBAN_ENTRA_REDIRECT_URI_STAGING=invalid \
+            :app:assembleCommunityDebug :app:assembleCommunityDebugAndroidTest :app:testCommunityDebugUnitTest testDebugUnitTest :build-logic:test
+          cp app/build/outputs/apk/community/debug/*.apk "$RUNNER_TEMP/community.apk"
+          cp app/build/outputs/apk/androidTest/community/debug/*.apk "$RUNNER_TEMP/tests.apk"
+          # Keep the two APKs. This ephemeral GitHub runner also ships several
+          # multi-GB NDKs. None is needed after compilation. The emulator
+          # reserves more than 7 GiB even with a smaller configured partition.
+          ./gradlew --no-daemon --offline clean
+          rm -rf -- "$GRADLE_USER_HOME"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ] && [ "$(df -Pk "$ANDROID_AVD_HOME" | awk 'NR==2 {print $4}')" -lt 9437184 ]; then
+            ndks=()
+            for ndk in "$ANDROID_HOME"/ndk/*; do
+              if [[ -f "$ndk/package.xml" && "${ndk##*/}" =~ ^[0-9.]+$ ]]; then
+                ndks+=("ndk;${ndk##*/}")
+              fi
+            done
+            if (( ${#ndks[@]} )); then
+              "$sdkmanager" --uninstall "${ndks[@]}"
+            fi
+          fi
+          df -h "$ANDROID_AVD_HOME"
+      - name: Exercise identity and billing UI on a disposable device
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          emulator -avd community -port 5554 -no-window -no-metrics -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 1536 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          export ANDROID_SERIAL=emulator-5554
+          for i in {1..120}; do
+            kill -0 "$pid" 2>/dev/null || break
+            if timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 2
+          done
+          if ! timeout 5 adb shell getprop sys.boot_completed | grep -q 1; then
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb install -t "$RUNNER_TEMP/community.apk"
+          adb install -t "$RUNNER_TEMP/tests.apk"
+          # API 33 can focus HOME before applying the Pixel 6 cutout overlay.
+          # Its later configuration change recreates the first Compose test host.
+          ui_ready() {
+            local display home
+            display=$(timeout 5 adb shell dumpsys window displays) || return 1
+            grep -Eq 'ITYPE_TOP_DISPLAY_CUTOUT .* visible=true' <<< "$display" || return 1
+            grep -Fq 'isKeyguardShowing=false' <<< "$display" || return 1
+            home=$(timeout 5 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1) || return 1
+            [[ "$home" == ?*/* ]] && grep -F 'mCurrentFocus=Window{' <<< "$display" | grep -Fq " ${home%%/*}/"
+          }
+          deadline=$((SECONDS + 60))
+          until ui_ready; do
+            if (( SECONDS >= deadline )); then
+              echo "Emulator did not reach the Pixel 6 display configuration and unlocked HOME window"
+              adb shell dumpsys window displays | grep -E 'mCurrentFocus=|isKeyguardShowing=|ITYPE_TOP_DISPLAY_CUTOUT'
+              exit 1
+            fi
+            sleep 1
+          done
+          adb shell am instrument -w -e class com.johnsontech.kanbantasker.ApplicationIdentityInstrumentedTest,com.johnsontech.kanbantasker.BillingAccessPresentationInstrumentedTest,com.johnsontech.kanbantasker.AccountExperienceInstrumentedTest,com.johnsontech.kanbantasker.SignInScreenInstrumentedTest,com.johnsontech.kanbantasker.IndependentAppleLoginInstrumentedTest,com.johnsontech.kanbantasker.DeleteAccountScreenInstrumentedTest org.example.boards.community.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/instrumentation.txt"
+          grep -E 'OK \((2[8-9]|[3-9][0-9]|[1-9][0-9]{2,}) tests\)' "$RUNNER_TEMP/instrumentation.txt"

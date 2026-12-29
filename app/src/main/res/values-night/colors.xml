@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_window_background">#101318</color>
+    <color name="brand_icon_background">#062C78</color>
+    <color name="brand_primary">#AEC6FF</color>
+    <color name="splash_background">#101318</color>
+</resources>

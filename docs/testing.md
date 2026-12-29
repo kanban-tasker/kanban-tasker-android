@@ -1,0 +1,38 @@
+# Verify an Android change
+
+Use the [tool versions and setup](../README.md) first. Run from the repository root.
+
+```sh
+./gradlew :app:assembleCommunityDebug :app:testCommunityDebugUnitTest testDebugUnitTest :build-logic:test
+```
+
+On Windows, replace `./gradlew` with `.\gradlew.bat` in PowerShell. This command covers local tests. Use the emulator checks below for device behavior.
+
+## Reproduce the device checks
+
+The [verification workflow](../.github/workflows/ci.yml) uses a disposable Pixel 6 with the API 33 AOSP ATD x86_64 image. Enable hardware virtualization. From a Bash shell run the unit build above, then use this Gradle managed device command to exercise the same six test classes as CI.
+
+```sh
+tests=ApplicationIdentityInstrumentedTest,BillingAccessPresentationInstrumentedTest,AccountExperienceInstrumentedTest,SignInScreenInstrumentedTest,IndependentAppleLoginInstrumentedTest,DeleteAccountScreenInstrumentedTest
+package=com.johnsontech.kanbantasker
+./gradlew :app:pixel6Api33CommunityDebugAndroidTest \
+    -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+    "-Pandroid.testInstrumentationRunnerArguments.class=$package.${tests//,/,$package.}"
+```
+
+With the API Compose sandbox, reverse 51470 through 51472. Local file attachments travel through the API. Port 51474 is specific to the optional Azurite setup. Use an emulator with a browser for interactive sign-in. The managed test device runs isolated UI fixtures. Use separate development credentials and a fresh self-hosted install when testing a different server.
+
+## Local acceptance
+
+Use the API's independent disposable installation, with one browser-enabled emulator and the [reverse ports from setup](../README.md#connect-to-a-local-installation). Select the intended emulator with `ANDROID_SERIAL` before running adb commands. Do not use a personal device. Wait for the API and the identity issuer to be ready.
+
+1. Use the demo member account to sign in through the browser. Check for exactly one default workspace. Create a board and a task due today with an all-day date. Compare Today, Calendar and the editor after a cold launch.
+2. With Billing off, inspect More and Account settings. Payment and upgrade controls should be absent. Upload a small test document, reload and download it. Android's background scheduler can queue transfers while the emulator has no validated network even if adb can reach the API.
+3. With the API's optional Billing example enabled, refresh account access. Verify that Billing shows the configured plan and limits. Reach the workspace limit in the disposable account and check that further creation is denied without offering Play checkout.
+4. Sign out, check that the prior workspace is no longer displayed, and retire the isolated emulator and disposable server data when finished.
+
+## Check an upgrade
+
+Use an isolated device with test data. Install the same package signed with the same key and a higher version code using `adb -s "$ANDROID_SERIAL" install -r -t path/to/update.apk`. Confirm the existing workspace, attachment, filters and pending edits survive. Changing the API origin or sign-in mode can change the package. That tests a fresh installation. A locally signed build cannot establish Play upgrade compatibility.
+
+[Configure the client](configuration.md) · [Architecture](architecture.md)

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+option java_package = "com.johnsontech.kanbantasker.core.auth.proto";
+option java_multiple_files = true;
+
+message SessionEnvelope {
+  int64 refresh_not_before_epoch_millis = 7;
+  reserved 1, 4, 5;
+  bytes refresh_token_ciphertext = 2;
+  bytes refresh_token_iv = 3;
+  int32 key_version = 6;
+}
