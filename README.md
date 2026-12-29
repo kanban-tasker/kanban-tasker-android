@@ -1,20 +1,26 @@
 # Kanban Tasker for Android
 
-Build the **Boards (Self-hosted)** Android client for your own Kanban API. The default app uses the server's browser sign-in. You can also [register Microsoft, Google or Apple](docs/independent-providers.md). The server decides whether Billing is in use. Independent builds have no Google Play checkout or Firebase push registration.
+**Boards (Self-hosted)** is the Android client for your own Kanban Tasker server. You can build the app and run unit tests without a server or a Play account. To sign in, use the [local demo](#connect-to-a-local-installation) or [your own HTTPS server](#connect-to-your-own-https-server).
+
+The default app opens the server's sign-in page in a browser. You can also [register Microsoft, Google or Apple](docs/independent-providers.md). The server decides whether Billing is in use. Independent builds omit Google Play checkout and Firebase push registration.
 
 ## Build locally
 
-Use JDK 21, Android SDK 37, NDK 27.2.12479018 and the checked-in Gradle wrapper. The app runs on Android 8.0 (API 26) or newer. Use the default debug signing key. No Play publisher account is required.
+Use JDK 21 and install Android SDK Platform 37 (`platforms;android-37.0`) and NDK `27.2.12479018` in Android Studio's SDK Manager. For a terminal build, point `JAVA_HOME` at the JDK and `ANDROID_HOME` at the SDK. Run the included Gradle wrapper from the repository root.
 
 ```sh
 ./gradlew :app:assembleCommunityDebug
 ```
 
-On Windows use `.\gradlew.bat :app:assembleCommunityDebug`. Find the APK in `app/build/outputs/apk/community/debug/`.
+On Windows use `.\gradlew.bat :app:assembleCommunityDebug`. Find the debug-signed APK in `app/build/outputs/apk/community/debug/`. It runs on Android 8.0 (API 26) or newer.
+
+Run `./gradlew :app:testCommunityDebugUnitTest` for a quick check without an emulator. See the [test guide](docs/testing.md) for the shared modules and device tests.
 
 ## Connect to a local installation
 
-Start the local Compose example in the Kanban API repository. It exposes the API on port 51470, the demo identity provider on 51471 and the web client on 51472. Choose a clean browser-enabled emulator from `adb devices` and replace the example serial below. Run these commands in Bash from the project root.
+Follow **Container quick start** in the `kanban-tasker` repository on the same computer. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200. The demo uses ports 51470 for the API, 51471 for sign-in and 51472 for the web app.
+
+Choose a clean browser-enabled emulator from `adb devices` and replace the example serial below. Run these commands in Bash from the Android project root.
 
     export ANDROID_SERIAL=emulator-5554
     adb -s "$ANDROID_SERIAL" reverse tcp:51470 tcp:51470
@@ -22,7 +28,9 @@ Start the local Compose example in the Kanban API repository. It exposes the API
     adb -s "$ANDROID_SERIAL" reverse tcp:51472 tcp:51472
     adb -s "$ANDROID_SERIAL" install -t app/build/outputs/apk/community/debug/*.apk
 
-Open **Boards (Self-hosted)** and choose **Continue with single sign-on**. The Gradle flavor is still named `community` so existing build commands and application IDs keep working. Install only one handler for the self-hosted login scheme per device.
+Open **Boards (Self-hosted)** and choose **Continue with single sign-on**. Use the demo account from the API setup guide. Save a task in Boards and check it in the web app using the same account and workspace.
+
+If the emulator cannot reach the demo after reconnecting, check `adb -s "$ANDROID_SERIAL" reverse --list` and repeat the missing forwards. Keep the default `127.0.0.1` origins for this setup. Install only one handler for the self-hosted login scheme per device. The Gradle flavor name `community` preserves existing build commands and application IDs.
 
 ## Connect to your own HTTPS server
 
