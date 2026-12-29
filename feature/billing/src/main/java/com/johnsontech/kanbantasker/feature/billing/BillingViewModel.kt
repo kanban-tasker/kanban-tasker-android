@@ -93,7 +93,9 @@ class BillingViewModel
             BillingDeliveryTracking(deliveredProductIds, deferredDeliveryProductIds, blockedDeliveryMessages)
         private val observeOverview: (BillingOverview) -> Unit = { overview ->
             val currentOverview = mutableState.value.overview
-            if (recoveryUnavailable != null && overview.requiresGooglePlayPeriodSynchronization()) {
+            if (!environment.playBillingEnabled) {
+                mutableState.value = mutableState.value.copy(overview = overview, loading = false, message = null)
+            } else if (recoveryUnavailable != null && overview.requiresGooglePlayPeriodSynchronization()) {
                 // The server validated the plan and storage. An unsettled period cannot establish the credit balance.
                 mutableState.value = mutableState.value.copy(overview = overview.copy(aiCredits = null), loading = false)
             } else if (BillingSubscriptionTransitionPolicy.requiresPlayReconciliation(currentOverview, overview)) {
@@ -367,6 +369,10 @@ class BillingViewModel
                 viewModelScope.launch {
                     try {
                         prepareRefresh(subscriptionReconciliation)
+                        if (!environment.playBillingEnabled) {
+                            refreshServerPlan()
+                            return@launch
+                        }
                         playBilling.connect(refreshOffers = manualRefresh)
                         val result = refreshAuthoritatively(subscriptionReconciliation, manualRefresh, startup)
                         if (result != null) applyRefreshResult(result, subscriptionReconciliation, purchaseConfirmation)
@@ -387,6 +393,20 @@ class BillingViewModel
                         }
                     }
                 }
+        }
+
+        // A server-only installation has no Play ownership to recover. In particular, a
+        // cached overview must not turn a manual refresh into a disconnected-store error.
+        private suspend fun refreshServerPlan() {
+            val result = repository.refresh()
+            val current = mutableState.value
+            mutableState.value =
+                current.copy(
+                    overview = repository.overview.value,
+                    loading = false,
+                    refreshing = false,
+                    message = (result as? Outcome.Failure)?.error?.message,
+                )
         }
 
         private fun prepareRefresh(subscriptionReconciliation: Boolean) {
@@ -617,6 +637,7 @@ class BillingViewModel
         }
 
         fun canPurchase(offer: PlayStoreOffer): Boolean {
+            if (!environment.playBillingEnabled) return false
             val current = mutableState.value
             val blocked =
                 listOf(

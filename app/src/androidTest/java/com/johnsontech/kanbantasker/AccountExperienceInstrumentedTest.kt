@@ -306,6 +306,26 @@ class AccountExperienceInstrumentedTest {
     }
 
     @Test
+    fun feedbackWithoutBillingKeepsAccountAndHidesSubscriptionLanguage() {
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.johnsontech.kanbantasker.core.designsystem.LocalCommerceVisible provides false,
+            ) {
+                MaterialTheme {
+                    FeedbackScreen(
+                        state = FeedbackUiState(loadingConfig = false),
+                        onBack = {},
+                        onViewPlans = {},
+                        onAction = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Account").assertIsDisplayed()
+        compose.onNodeWithText("Billing / Account").assertDoesNotExist()
+    }
+
+    @Test
     fun feedbackPlanLimitNavigatesToBillingWithoutResubmitting() {
         var billingNavigations = 0
         val actions = mutableListOf<FeedbackAction>()

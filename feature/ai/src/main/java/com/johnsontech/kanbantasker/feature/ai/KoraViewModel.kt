@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 import javax.inject.Inject
 
@@ -120,6 +121,7 @@ data class KoraUiState(
     val pendingReservedCredits: Int = 0,
     val creditRefreshStale: Boolean = false,
     val aiEnabled: Boolean = false,
+    val unmetered: Boolean = false,
     val regionalAvailability: AiAvailability? = null,
     val draft: String = "",
     val quotedText: String? = null,
@@ -146,6 +148,23 @@ data class KoraUiState(
         get() = workspaces.firstOrNull { it.id == workspaceId }
     val displayedCredits: Int?
         get() = creditsRemaining?.let { (it - pendingReservedCredits).coerceAtLeast(0) }
+}
+
+private fun KoraUiState.withAccess(overview: BillingOverview): KoraUiState {
+    // The unmetered API issues explicit feature flags and never sends a credit balance.
+    val features = overview.entitlements?.features
+    val allowed =
+        if (overview.unmetered) {
+            features?.get("workspace_access") == JsonPrimitive(true) && features["ai_assistant"] == JsonPrimitive(true)
+        } else {
+            overview.consistentBilling && overview.aiCredits?.aiEnabled == true
+        }
+    return copy(
+        unmetered = overview.unmetered,
+        aiEnabled = allowed,
+        creditsRemaining = if (overview.unmetered) null else overview.aiCredits?.totalRemaining,
+        creditRefreshStale = false,
+    )
 }
 
 private data class PendingSend(
@@ -781,7 +800,7 @@ class KoraConversationViewModel
             val state = mutableState.value
             val identity = draftIdentity(state) ?: return
             if (!canUseAi(state)) return
-            if (state.busy) return
+            if (state.busy || (state.unmetered && purpose == KoraQuotePurpose.Estimate)) return
             val workspaceToken = workspaceGeneration.current()
             val operationToken =
                 when (purpose) {
@@ -826,6 +845,23 @@ class KoraConversationViewModel
             conversation: AiConversationDetail?,
             context: AiWorkspaceContext,
         ) {
+            if (!continueQuoteOperation(operation)) return
+            val current = mutableState.value
+            if (current.unmetered) {
+                if (!current.aiEnabled || operation.purpose != KoraQuotePurpose.SendAuthorization) {
+                    applyQuoteFailure(operation, AppError.Access("Refresh workspace access before asking Kora."))
+                    return
+                }
+                val prepared =
+                    KoraRequestPolicy.prepare(
+                        context = context,
+                        conversation = conversation,
+                        boardId = operation.identity.boardId,
+                        content = operation.identity.content,
+                    )
+                sendPrepared(operation, prepared, remaining = null, reserved = 0)
+                return
+            }
             val history = conversation?.let { repository.quoteHistory(operation.identity.workspaceId, it.id) }
             if (history is Outcome.Failure) {
                 applyQuoteFailure(operation, history.error)
@@ -884,6 +920,15 @@ class KoraConversationViewModel
                     )
                 return
             }
+            sendPrepared(operation, prepared, quote.availableQuantity, quote.estimatedQuantity)
+        }
+
+        private suspend fun sendPrepared(
+            operation: QuoteOperationContext,
+            prepared: PreparedKoraRequest,
+            remaining: Int?,
+            reserved: Int,
+        ) {
             val clientMessageId = requireNotNull(operation.clientMessageId)
             val conversation = mutableState.value.current
             val pending =
@@ -912,8 +957,8 @@ class KoraConversationViewModel
                     quotedText = null,
                     usageQuote = null,
                     quoteKey = null,
-                    creditsRemaining = quote.availableQuantity,
-                    pendingReservedCredits = quote.estimatedQuantity,
+                    creditsRemaining = remaining,
+                    pendingReservedCredits = reserved,
                     creditRefreshStale = false,
                     quotePurpose = null,
                     sending = true,
@@ -1667,14 +1712,7 @@ class KoraConversationViewModel
         private fun applyBillingRefresh(result: Outcome<BillingOverview>): Boolean =
             when (result) {
                 is Outcome.Success -> {
-                    val credits = result.value.aiCredits
-                    mutableState.value =
-                        mutableState.value.copy(
-                            creditsRemaining = credits?.totalRemaining,
-                            pendingReservedCredits = 0,
-                            creditRefreshStale = false,
-                            aiEnabled = credits?.aiEnabled == true,
-                        )
+                    mutableState.value = mutableState.value.withAccess(result.value).copy(pendingReservedCredits = 0)
                     true
                 }
                 is Outcome.Failure -> {
@@ -1693,13 +1731,7 @@ class KoraConversationViewModel
                 when (val result = billing.refresh()) {
                     is Outcome.Success -> {
                         if (!ownsCreditRefresh(workspaceId, workspaceToken, refreshToken)) return@launch
-                        val credits = result.value.aiCredits
-                        mutableState.value =
-                            mutableState.value.copy(
-                                creditsRemaining = credits?.totalRemaining,
-                                aiEnabled = credits?.aiEnabled == true,
-                                creditRefreshStale = false,
-                            )
+                        mutableState.value = mutableState.value.withAccess(result.value)
                     }
                     is Outcome.Failure -> {
                         if (!ownsCreditRefresh(workspaceId, workspaceToken, refreshToken)) return@launch

@@ -1,9 +1,11 @@
 package com.johnsontech.kanbantasker
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import com.johnsontech.kanbantasker.core.designsystem.LocalCommerceVisible
 import com.johnsontech.kanbantasker.core.model.AiConversationDetail
 import com.johnsontech.kanbantasker.core.model.AiConversationMessage
 import com.johnsontech.kanbantasker.core.model.AiConversationSummary
@@ -83,6 +86,34 @@ class KoraDestinationSeparationInstrumentedTest {
         compose.onAllNodesWithText("Saved conversation").assertCountEquals(0)
         compose.onAllNodesWithText("Estimate").assertCountEquals(0)
         compose.onNodeWithText("What should we plan?").assertIsDisplayed()
+    }
+
+    @Test
+    fun unmeteredDraftCanSendWithoutCreditOrEstimateControls() {
+        compose.setContent {
+            CompositionLocalProvider(LocalCommerceVisible provides false) {
+                MaterialTheme {
+                    KoraConversationScreen(
+                        state =
+                            KoraUiState(
+                                workspaceId = 1,
+                                contextAvailable = true,
+                                loading = false,
+                                aiEnabled = true,
+                                unmetered = true,
+                                draft = "Plan my week",
+                            ),
+                        actions = conversationActions(),
+                        navigation = KoraConversationNavigation(back = {}, newConversation = {}),
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Send").assertIsEnabled()
+        compose.onNodeWithText("Estimate").assertDoesNotExist()
+        compose.onNodeWithTag("kora-credit-status").assertDoesNotExist()
+        compose.onNodeWithText("Credits unavailable").assertDoesNotExist()
     }
 
     @Test

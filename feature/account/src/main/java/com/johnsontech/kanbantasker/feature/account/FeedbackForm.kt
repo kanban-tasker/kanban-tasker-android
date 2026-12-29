@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.johnsontech.kanbantasker.core.designsystem.LocalCommerceVisible
 import com.johnsontech.kanbantasker.core.model.FeedbackCategory
 import com.johnsontech.kanbantasker.core.ui.OperationErrorActions
 import com.johnsontech.kanbantasker.core.ui.OperationErrorBanner
@@ -106,7 +107,7 @@ private fun FeedbackCategoryPicker(
             FilterChip(
                 selected = state.category == value,
                 onClick = { onAction(FeedbackAction.ChangeCategory(value)) },
-                label = { Text(value.displayLabel) },
+                label = { Text(value.label(LocalCommerceVisible.current)) },
                 enabled = !state.submitting,
             )
         }

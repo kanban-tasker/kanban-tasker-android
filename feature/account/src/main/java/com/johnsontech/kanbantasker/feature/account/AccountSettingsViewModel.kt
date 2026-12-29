@@ -197,7 +197,7 @@ class AccountSettingsViewModel
         ): AccountOperationFeedback =
             if (billingFailure == null && announceSuccess) {
                 AccountOperationFeedback.PartialFailure(
-                    "Subscription and access refreshed, but some account details could not be refreshed.",
+                    "Access refreshed, but some account details could not be refreshed.",
                     accountFailure,
                 )
             } else {
@@ -212,7 +212,7 @@ class AccountSettingsViewModel
             when {
                 billingFailure != null ->
                     AccountOperationFeedback.PartialFailure(
-                        "Account details refreshed, but subscription and access could not be verified.",
+                        "Account details refreshed, but workspace access could not be verified.",
                         billingFailure,
                     )
                 announceSuccess -> AccountOperationFeedback.Success("Account and access refreshed.")

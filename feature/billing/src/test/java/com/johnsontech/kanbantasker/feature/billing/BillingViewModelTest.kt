@@ -56,6 +56,42 @@ class BillingViewModelTest {
     }
 
     @Test
+    fun serverOnlyRefreshImmediatelyPicksUpDisabledBillingWithoutPlayRecovery() =
+        runTest(dispatcher) {
+            val initial = overview("studio").copy(billingEnabled = true)
+            val disabled = BillingOverview(status = BillingStatus("example", "fixture", null, "disabled"), billingEnabled = false)
+            val repository = FakeBillingRepository(initial)
+            repository.nextRefresh = CompletableDeferred(Outcome.Success(initial))
+            repository.nextRefresh = CompletableDeferred(Outcome.Success(disabled))
+            val play = FakePlayBillingManager()
+            play.state.value = PlayStoreState.Disabled
+            play.recoveryResult = PlayPurchaseRecoveryResult(unavailableMessage = "Google Play is not connected.")
+            val model =
+                BillingViewModel(
+                    repository,
+                    play,
+                    EnvironmentConfig("community", "https://api.example.test/", "https://example.test/", "org.example", "test", false),
+                    AiAvailabilityRepository { AiAvailability(true, null, "test") },
+                )
+            runCurrent()
+            model.setBillingVisible(true)
+            runCurrent()
+            assertEquals(1, repository.refreshCallCount)
+            assertEquals(initial, model.state.value.overview)
+            assertEquals(null, model.state.value.message)
+            model.refresh()
+            runCurrent()
+            assertEquals(2, repository.refreshCallCount)
+            assertEquals(disabled, model.state.value.overview)
+            assertEquals(null, model.state.value.message)
+            assertFalse(model.state.value.refreshing)
+            assertFalse(model.canPurchase(subscriptionOffer()))
+            assertEquals(0, play.connectCalls)
+            assertTrue(play.recoveryModes.isEmpty())
+            model.setBillingVisible(false)
+        }
+
+    @Test
     fun `region refresh hides credit offers until newest decision completes`() =
         runTest(dispatcher) {
             val personal = overview("personal", provider = "google_play")

@@ -275,7 +275,11 @@ class FeedbackViewModelTest {
     fun `feedback labels retain the existing wire values`() {
         assertEquals(
             listOf("Bug", "Feature Request", "Billing / Account", "Question / Help", "Other"),
-            FeedbackCategory.entries.map(FeedbackCategory::displayLabel),
+            FeedbackCategory.entries.map { it.label(commerceVisible = true) },
+        )
+        assertEquals(
+            listOf("Bug", "Feature Request", "Account", "Question / Help", "Other"),
+            FeedbackCategory.entries.map { it.label(commerceVisible = false) },
         )
         assertEquals(
             listOf("bug", "feature_request", "billing_account", "question_help", "other"),

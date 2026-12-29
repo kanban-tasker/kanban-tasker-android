@@ -116,6 +116,10 @@ enum class FeedbackCategory(
     BILLING_ACCOUNT("billing_account", "Billing / Account"),
     QUESTION_HELP("question_help", "Question / Help"),
     OTHER("other", "Other"),
+    ;
+
+    fun label(commerceVisible: Boolean): String =
+        if (this == BILLING_ACCOUNT && !commerceVisible) "Account" else displayLabel
 }
 
 @Serializable

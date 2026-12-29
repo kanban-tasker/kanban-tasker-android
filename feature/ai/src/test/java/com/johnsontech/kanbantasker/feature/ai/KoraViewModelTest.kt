@@ -24,7 +24,9 @@ import com.johnsontech.kanbantasker.core.model.AiUsageQuote
 import com.johnsontech.kanbantasker.core.model.AiUsageQuoteRequest
 import com.johnsontech.kanbantasker.core.model.AiWorkspaceContext
 import com.johnsontech.kanbantasker.core.model.BillingAiCredits
+import com.johnsontech.kanbantasker.core.model.BillingEntitlements
 import com.johnsontech.kanbantasker.core.model.BillingOverview
+import com.johnsontech.kanbantasker.core.model.BillingStatus
 import com.johnsontech.kanbantasker.core.model.Board
 import com.johnsontech.kanbantasker.core.model.BoardCatalogItem
 import com.johnsontech.kanbantasker.core.model.BoardCatalogPage
@@ -63,6 +65,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,6 +100,69 @@ class KoraViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    private fun serverOverview(
+        workspace: Boolean = true,
+        assistant: JsonPrimitive = JsonPrimitive(true),
+    ) = BillingOverview(
+        billingEnabled = false,
+        status = BillingStatus("boards", "account", null, "disabled"),
+        entitlements =
+            BillingEntitlements(
+                "boards",
+                "account",
+                null,
+                "disabled",
+                mapOf("workspace_access" to JsonPrimitive(workspace), "ai_assistant" to assistant),
+            ),
+    )
+
+    @Test
+    fun explicitUnmeteredAccessSendsBoardContextWithoutEstimatesOrCreditReservations() =
+        runTest(dispatcher) {
+            viewModel = createViewModel(FakeBillingRepository(initial = serverOverview()))
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.aiEnabled)
+            viewModel.selectBoard(5)
+            viewModel.updateDraft("Summarize")
+            viewModel.estimate()
+            advanceUntilIdle()
+            viewModel.send()
+            advanceUntilIdle()
+
+            assertTrue(repository.quoteCalls.isEmpty())
+            val sent = repository.sendCalls.single()
+            assertEquals(5, sent.boardId)
+            assertTrue(sent.contextMessages.single().content.contains("limited to board id 5"))
+            assertTrue(viewModel.state.value.aiEnabled)
+            assertEquals(0, viewModel.state.value.pendingReservedCredits)
+            assertNull(viewModel.state.value.displayedCredits)
+        }
+
+    @Test
+    fun serverAccessRequiresExplicitFlagsAndNeverInfersUnmeteredFromMissingBalance() =
+        runTest(dispatcher) {
+            val snapshots =
+                listOf(
+                    serverOverview(workspace = false),
+                    serverOverview(assistant = JsonPrimitive(false)),
+                    serverOverview(assistant = JsonPrimitive("true")),
+                    serverOverview().copy(billingEnabled = true),
+                    serverOverview().copy(status = null),
+                    serverOverview().copy(entitlements = null),
+                    BillingOverview(billingEnabled = true, entitlements = serverOverview().entitlements),
+                )
+            for (snapshot in snapshots) {
+                val model = createViewModel(FakeBillingRepository(initial = snapshot))
+                advanceUntilIdle()
+                assertFalse(model.state.value.aiEnabled)
+                model.updateDraft("Do not send")
+                model.send()
+                advanceUntilIdle()
+            }
+            assertTrue(repository.sendCalls.isEmpty())
+            assertTrue(repository.quoteCalls.isEmpty())
+        }
 
     @Test
     fun `selected board is quoted sent and locked to the conversation`() =
@@ -1947,9 +2013,9 @@ internal class FakeAiWorkspaceContextRepository : AiWorkspaceContextRepository {
 
 internal class FakeBillingRepository(
     aiEnabled: Boolean = true,
+    initial: BillingOverview = BillingOverview(aiCredits = BillingAiCredits(aiEnabled = aiEnabled, totalRemaining = 100)),
 ) : BillingRepository {
-    private val mutableOverview =
-        MutableStateFlow(BillingOverview(aiCredits = BillingAiCredits(aiEnabled = aiEnabled, totalRemaining = 100)))
+    private val mutableOverview = MutableStateFlow(initial)
     override val overview: StateFlow<BillingOverview?> = mutableOverview
 
     override suspend fun refresh(): Outcome<BillingOverview> = Outcome.Success(mutableOverview.value)

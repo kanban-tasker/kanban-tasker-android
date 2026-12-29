@@ -8,8 +8,8 @@ data class AiAvailability(
     val message: String
         get() =
             when (reason) {
-                "ai_region_unsupported" -> "Kora isn't available in your current region. Your boards and existing credits are unchanged."
-                "ai_region_unverified" -> "Kora couldn't verify your current region. Your boards and existing credits are unchanged."
+                "ai_region_unsupported" -> "Kora isn't available in your current region. Your boards are unchanged."
+                "ai_region_unverified" -> "Kora couldn't verify your current region. Your boards are unchanged."
                 else -> "Kora's regional availability check is temporarily unavailable. Please try again later."
             }
 
