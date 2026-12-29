@@ -26,6 +26,16 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `org.jetbrains.kotlin.plugin.compose` | 2.2.10 | Catalog reference | The Apache License, Version 2.0 |
 | `org.jetbrains.kotlin.plugin.serialization` | 2.2.10 | Catalog reference | The Apache License, Version 2.0 |
 | `org.jlleitschuh.gradle.ktlint` | 13.1.0 | Catalog reference | See package metadata |
+| `ch.qos.logback:logback-classic` | 1.5.34 | ktlint | EPL-2.0 OR LGPL-2.1-only |
+| `ch.qos.logback:logback-core` | 1.5.34 | ktlint | EPL-2.0 OR LGPL-2.1-only |
+| `com.google.guava:guava` | 33.7.2-jre | Build plugin and symbol processors | Apache-2.0 |
+| `org.apache.commons:commons-lang3` | 3.18.0 | Build plugin | Apache-2.0 |
+| `org.bitbucket.b_c:jose4j` | 0.9.6 | Build plugin | Apache-2.0 |
+| `org.bouncycastle:bcpkix-jdk18on` | 1.85 | Build plugin | MIT |
+| `org.bouncycastle:bcprov-jdk18on` | 1.85 | Build plugin | MIT |
+| `org.bouncycastle:bcutil-jdk18on` | 1.85 | Build plugin | MIT |
+| `org.checkerframework:checker-qual` | 3.43.0 | Build plugin | MIT |
+| `org.jdom:jdom2` | 2.0.6.1 | Build plugin | JDOM License |
 | `androidx.activity:activity-compose` | 1.13.0 | Catalog reference | The Apache Software License, Version 2.0 |
 | `androidx.benchmark:benchmark-macro-junit4` | 1.5.0-alpha07 | Catalog reference | The Apache Software License, Version 2.0 |
 | `androidx.browser:browser` | 1.10.0 | Catalog reference | The Apache Software License, Version 2.0 |

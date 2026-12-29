@@ -33,7 +33,12 @@ subprojects {
             jvmTarget = "17"
         }
     }
+    pluginManager.withPlugin("com.google.devtools.ksp") {
+        dependencies.constraints.add("ksp", "com.google.guava:guava:33.7.2-jre")
+    }
     pluginManager.withPlugin("org.jlleitschuh.gradle.ktlint") {
+        dependencies.constraints.add("ktlint", "ch.qos.logback:logback-classic:1.5.34")
+        dependencies.constraints.add("ktlint", "ch.qos.logback:logback-core:1.5.34")
         val ktlintClasspath = configurations.named("ktlint") {
             attributes {
                 attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
