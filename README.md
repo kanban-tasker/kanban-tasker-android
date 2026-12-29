@@ -38,6 +38,14 @@ Replace both origins before building. A different API or authentication mode can
 - [Configuration reference](docs/configuration.md) covers Gradle properties, environment variables, sign-in, operator links and plan visibility.
 - [Local tests and emulator acceptance](docs/testing.md) covers both server Billing modes and upgrade checks.
 
+## Forks and branding
+
+You can fork the repository, build locally and contribute without renaming anything. If you distribute your own app or offer a separate service, please use a distinct name and logo. You can say “based on Kanban Tasker” without presenting your version as official.
+
+Use your own application ID, signing key, sign-in registrations, app links and store listing. Give users a support contact for your build.
+
+The [MIT license](LICENSE.txt) covers the original code and neutral sample artwork. Keep the copyright and license notices. The official Kanban Tasker name and logo are separate from the sample artwork. This guidance does not add conditions to the MIT license.
+
 ## Project guides
 
 [Compatibility and upgrades](COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md) · [Getting help](SUPPORT.md) · [Private reporting](SECURITY.md) · [Changes](CHANGELOG.md)
