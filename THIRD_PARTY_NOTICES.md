@@ -89,7 +89,9 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `com.google.firebase:firebase-messaging` | Platform-managed | Catalog reference | See package metadata |
 | `com.google.protobuf:protobuf-javalite` | 4.32.0 | Catalog reference | See package metadata |
 | `com.google.protobuf:protoc` | 4.32.0 | Build tool (Protocol Buffers compiler) | [BSD-3-Clause](https://github.com/protocolbuffers/protobuf/blob/v32.0/LICENSE) |
-| `com.microsoft.identity.client:msal` | 8.4.1 | Catalog reference | MIT License |
+| `com.microsoft.identity.client:msal` | 8.4.1 | Catalog reference | [MIT](https://github.com/AzureAD/microsoft-authentication-library-for-android/blob/647bfceb951f6cfa9feab41fb205ba90e35d0395/LICENSE) |
+| `com.microsoft.identity:common` | 24.5.0 | MSAL runtime dependency | [MIT](https://github.com/AzureAD/microsoft-authentication-library-common-for-android/blob/a1745abc358d90ecf7a4bd38f24bb8fd134625e5/LICENSE) |
+| `com.microsoft.identity:common4j` | 24.5.0 | MSAL runtime dependency | [MIT](https://github.com/AzureAD/microsoft-authentication-library-common-for-android/blob/a1745abc358d90ecf7a4bd38f24bb8fd134625e5/LICENSE) |
 | `com.squareup.okhttp3:logging-interceptor` | Platform-managed | Catalog reference | See package metadata |
 | `com.squareup.okhttp3:okhttp` | Platform-managed | Catalog reference | See package metadata |
 | `com.squareup.okhttp3:okhttp-bom` | 5.3.0 | Catalog reference | The Apache Software License, Version 2.0 |
