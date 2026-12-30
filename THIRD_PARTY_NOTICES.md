@@ -20,13 +20,16 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `com.android.library` | 9.3.1 | Catalog reference | The Apache Software License, Version 2.0 |
 | `com.android.test` | 9.3.1 | Catalog reference | The Apache Software License, Version 2.0 |
 | `com.github.triplet.play` | 4.0.0 | Catalog reference | See package metadata |
-| `com.google.dagger.hilt.android` | 2.59.2 | Catalog reference | Apache 2.0 |
+| `com.google.dagger.hilt.android` | 2.60.1 | Catalog reference | Apache 2.0 |
 | `com.google.devtools.ksp` | 2.3.10 | Catalog reference | The Apache License, Version 2.0 |
 | `com.google.protobuf` | 0.10.0 | Catalog reference | See package metadata |
 | `io.gitlab.arturbosch.detekt` | 1.23.8 | Catalog reference | The Apache Software License, Version 2.0 |
 | `org.gradle.toolchains.foojay-resolver-convention` | 1.0.0 | Build | See package metadata |
-| `org.jetbrains.kotlin.plugin.compose` | 2.2.10 | Catalog reference | The Apache License, Version 2.0 |
-| `org.jetbrains.kotlin.plugin.serialization` | 2.2.10 | Catalog reference | The Apache License, Version 2.0 |
+| `org.jetbrains.kotlin.jvm` | 2.4.21 | Build logic | The Apache License, Version 2.0 |
+| `org.jetbrains.kotlin.plugin.sam.with.receiver` | 2.4.21 | Build logic | The Apache License, Version 2.0 |
+| `org.jetbrains.kotlin:kotlin-gradle-plugin` | 2.4.21 | Build plugin | The Apache License, Version 2.0 |
+| `org.jetbrains.kotlin.plugin.compose` | 2.4.21 | Catalog reference | The Apache License, Version 2.0 |
+| `org.jetbrains.kotlin.plugin.serialization` | 2.4.21 | Catalog reference | The Apache License, Version 2.0 |
 | `org.jlleitschuh.gradle.ktlint` | 13.1.0 | Catalog reference | See package metadata |
 | `ch.qos.logback:logback-classic` | 1.5.34 | ktlint | EPL-2.0 OR LGPL-2.1-only |
 | `ch.qos.logback:logback-core` | 1.5.34 | ktlint | EPL-2.0 OR LGPL-2.1-only |
@@ -85,8 +88,8 @@ This table covers direct declarations, tests and build inputs. The [license and 
 | `com.android.billingclient:billing-ktx` | 9.1.0 | Catalog reference | Android Software Development Kit License |
 | `com.android.tools.build:gradle` | 9.3.1 | Build or project | The Apache Software License, Version 2.0 |
 | `com.google.android.libraries.identity.googleid:googleid` | 1.2.0 | Catalog reference | Android Software Development Kit License |
-| `com.google.dagger:hilt-android` | 2.59.2 | Catalog reference | Apache 2.0 |
-| `com.google.dagger:hilt-compiler` | 2.59.2 | Catalog reference | Apache 2.0 |
+| `com.google.dagger:hilt-android` | 2.60.1 | Catalog reference | Apache 2.0 |
+| `com.google.dagger:hilt-compiler` | 2.60.1 | Catalog reference | Apache 2.0 |
 | `com.google.firebase:firebase-bom` | 34.16.0 | Catalog reference | The Apache Software License, Version 2.0 |
 | `com.google.firebase:firebase-messaging` | Platform-managed | Catalog reference | See package metadata |
 | `com.google.protobuf:protobuf-javalite` | 4.32.0 | Catalog reference | See package metadata |
