@@ -4,7 +4,7 @@
 
 The default app opens the server's sign-in page in a browser. You can also [register Microsoft, Google or Apple](docs/independent-providers.md). The server decides whether Billing is in use. Independent builds omit Google Play checkout and Firebase push registration.
 
-[One-time Android Studio setup](docs/setup.md) covers the default build, saving your own server settings, publishing an independent app and keeping private publisher settings out of a fork or pull request.
+[One-time Android Studio setup](docs/setup.md) covers the default build, saving your own server settings, publishing an independent app and keeping private publisher settings out of a fork or pull request. Check [sign-in by profile](docs/setup.md#sign-in-by-profile) before registering a provider.
 
 ## Build locally
 
