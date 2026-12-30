@@ -4,6 +4,8 @@
 
 The default app opens the server's sign-in page in a browser. You can also [register Microsoft, Google or Apple](docs/independent-providers.md). The server decides whether Billing is in use. Independent builds omit Google Play checkout and Firebase push registration.
 
+[One-time Android Studio setup](docs/setup.md) covers the default build, saving your own server settings, publishing an independent app and keeping private publisher settings out of a fork or pull request.
+
 ## Build locally
 
 Use JDK 21 and install Android SDK Platform 37 (`platforms;android-37.0`) and NDK `27.2.12479018` in Android Studio's SDK Manager. For a terminal build, point `JAVA_HOME` at the JDK and `ANDROID_HOME` at the SDK. Run the included Gradle wrapper from the repository root.
@@ -43,7 +45,7 @@ Replace both origins before building. A different API or authentication mode can
 ## Work on the app
 
 - [Architecture and module map](docs/architecture.md) traces a task from the UI to the data and network layers.
-- [Android Studio for official builds](docs/configuration.md#managed-development-in-android-studio) explains checkout-specific opt-in, registration recovery and using the existing upload identity. Self-hosters can skip it.
+- [Private publisher setup](docs/setup.md#private-publisher-checkout) covers the optional managed variants for authorized maintainers.
 - [Configuration reference](docs/configuration.md) covers Gradle properties, environment variables, sign-in, operator links and plan visibility.
 - [Local tests and emulator acceptance](docs/testing.md) covers both server Billing modes and upgrade checks.
 
