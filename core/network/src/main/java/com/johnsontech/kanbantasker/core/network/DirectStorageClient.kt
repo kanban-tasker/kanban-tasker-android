@@ -4,8 +4,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -19,6 +17,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.util.Base64
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -93,17 +92,16 @@ class DirectStorageClient
                 val safeBlockSize = upload.blockSizeBytes.coerceAtLeast(MIN_BLOCK_SIZE_BYTES)
                 val blocks = buildBlocks(size, safeBlockSize)
                 val progress = CumulativeTransferProgress(size, onProgress)
-                val semaphore = Semaphore(upload.blockConcurrency.coerceIn(1, MAX_BLOCK_CONCURRENCY))
-                blocks
-                    .map { block ->
-                        async {
-                            semaphore.withPermit {
-                                uploadBlock(file, upload.uploadUrl, upload.requiredHeaders, block) { delta ->
-                                    progress.add(delta)
-                                }
-                            }
+                val next = AtomicInteger()
+                val workers = minOf(blocks.size, upload.blockConcurrency.coerceIn(1, MAX_BLOCK_CONCURRENCY))
+                List(workers) {
+                    async {
+                        while (true) {
+                            val block = blocks.getOrNull(next.getAndIncrement()) ?: break
+                            uploadBlock(file, upload.uploadUrl, upload.requiredHeaders, block, progress::add)
                         }
-                    }.awaitAll()
+                    }
+                }.awaitAll()
                 commitBlockList(upload.uploadUrl, upload.requiredHeaders, blocks.map(StorageBlock::id))
             }
 
@@ -197,11 +195,16 @@ class DirectStorageClient
             private const val BLOCK_TRANSFER_MODE = "block"
             private const val MIN_BLOCK_SIZE_BYTES = 256 * 1024
             private const val MAX_BLOCK_CONCURRENCY = 4
+            private const val MAX_AZURE_BLOCKS = 50_000
 
             internal fun buildBlocks(
                 sizeBytes: Long,
                 blockSizeBytes: Int,
             ): List<StorageBlock> {
+                // Only the Azure Put Block List protocol needs an in-memory block plan.
+                require(blockSizeBytes > 0 && sizeBytes in 0..MAX_AZURE_BLOCKS * blockSizeBytes.toLong()) {
+                    "The server must provide a valid Azure block size for this file."
+                }
                 if (sizeBytes == 0L) return listOf(StorageBlock(blockId(0), 0, 0))
                 return generateSequence(0L) { offset ->
                     (offset + blockSizeBytes).takeIf { it < sizeBytes }
