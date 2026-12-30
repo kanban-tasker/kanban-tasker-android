@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#D2FFF0" android:pathData="M35,29h4a5,5 0 0 1 5,5v15a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-15a5,5 0 0 1 5,-5Z" />
-    <path android:fillColor="#47DCD1" android:pathData="M35,60h4a5,5 0 0 1 5,5v4a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-4a5,5 0 0 1 5,-5Z" />
-    <path android:fillColor="#FFC866" android:pathData="M52,29h4a5,5 0 0 1 5,5v4a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-4a5,5 0 0 1 5,-5Z" />
-    <path android:fillColor="#47DCD1" android:pathData="M52,46h4a5,5 0 0 1 5,5v23a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-23a5,5 0 0 1 5,-5Z" />
-    <path android:fillColor="#D2FFF0" android:pathData="M69,34h4a5,5 0 0 1 5,5v18a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-18a5,5 0 0 1 5,-5Z" />
-    <path android:fillColor="#FFC866" android:pathData="M69,65h4a5,5 0 0 1 5,5v4a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-4a5,5 0 0 1 5,-5Z" />
+<!-- From kanban-tasker-mark-flat.svg; SHA-256 13809691decb04b12a57c7680711de620fd2e70a490ac0902debf58d685c5e15. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.29" android:scaleY="0.29" android:translateX="16.88" android:translateY="16.88">
+        <path android:fillColor="#31BDF4" android:pathData="M78.5,40 H78.5 A24.5,24.5 0 0 1 103,64.5 V192.5 A24.5,24.5 0 0 1 78.5,217 H78.5 A24.5,24.5 0 0 1 54,192.5 V64.5 A24.5,24.5 0 0 1 78.5,40 Z" />
+        <path android:fillColor="#0788FF" android:pathData="M132,40 H132 A24.5,24.5 0 0 1 156.5,64.5 V192.5 A24.5,24.5 0 0 1 132,217 H132 A24.5,24.5 0 0 1 107.5,192.5 V64.5 A24.5,24.5 0 0 1 132,40 Z" />
+        <path android:fillColor="#005BFF" android:pathData="M185,40 H185 A24.5,24.5 0 0 1 209.5,64.5 V192.5 A24.5,24.5 0 0 1 185,217 H185 A24.5,24.5 0 0 1 160.5,192.5 V64.5 A24.5,24.5 0 0 1 185,40 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M70,81 H134 A28,28 0 0 1 162,109 V173 A28,28 0 0 1 134,201 H70 A28,28 0 0 1 42,173 V109 A28,28 0 0 1 70,81 Z" android:strokeColor="#005BFF" android:strokeWidth="1.6" />
+        <path android:fillColor="#005BFF" android:pathData="M71 111 C71 106 75 102 80 102 C85 102 89 106 89 111 V136.5 Q89 139 91 137 L121.5 105 C125 101 131 101 134.5 105 C138 108.5 138 114 134.5 118 L111 143 Q108 146 111 149 L134.5 174.5 C138 178 138 183.5 134.5 187 C131 190.5 125 190.5 121.5 187 L91 155 Q89 153 89 155.5 V179.5 C89 184.5 85 188.5 80 188.5 C75 188.5 71 184.5 71 179.5 Z" />
+    </group>
 </vector>

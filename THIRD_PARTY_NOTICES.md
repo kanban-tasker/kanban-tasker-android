@@ -1,5 +1,7 @@
 # Third-party notices
 
+Official Kanban Tasker icons and logos are covered separately in ARTWORK.md in the source repository. You may use them for private builds and contributions. Use your own name and artwork for an independent release or hosted service.
+
 The [MIT license](LICENSE.txt) covers original project code. Third-party software, fonts, icons and brands retain their respective terms. Use distinct branding for independent releases.
 
 The [Gradle 9.5.0 wrapper checksum](https://services.gradle.org/distributions/gradle-9.5.0-wrapper.jar.sha256) is 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7. Preserve the wrapper notices. Provider marks belong to their respective providers. Resolve the platform-managed modules for the release variant.
