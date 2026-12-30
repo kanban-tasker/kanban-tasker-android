@@ -73,4 +73,10 @@ Official credentials come from a private runner. Injected `android.injected.sign
 - `GRADLE_USER_HOME` and `ANDROID_AVD_HOME` locate Gradle caches and emulator data. [Gradle defaults](../gradle.properties) set `org.gradle.jvmargs`, `org.gradle.configuration-cache` and `kotlin.code.style`. Prefer user-level adjustments to editing tracked settings for one machine.
 - The [verification workflow](../.github/workflows/ci.yml) uses runner paths and writes tool setup to `GITHUB_ENV`. The [device checks](testing.md) show the GPU and instrumentation runner properties.
 
+## Attachments
+
+Independent builds send files through the upload session issued by your API. The server controls per-file size, account quotas and plan access. The client needs enough free storage to stage each file or prepare a copy for sharing. A picker batch is limited to 20 items. Upload sessions always include a numeric `maxFileSizeBytes`, even when your installation has no configured file limit.
+
+Official builds retain the 150 MiB local upload and sharing limit. Azure block transfers must fit [Azure's block list](https://learn.microsoft.com/en-us/rest/api/storageservices/put-block-list). When storing very large files on Azure, choose a server block size that produces at most 50,000 blocks. Filesystem and S3-compatible uploads use a single request.
+
 [Register providers](independent-providers.md) · [Architecture](architecture.md) · [Overview](../README.md)

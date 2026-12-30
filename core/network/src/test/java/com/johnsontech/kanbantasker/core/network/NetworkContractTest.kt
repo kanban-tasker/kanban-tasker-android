@@ -360,6 +360,11 @@ class NetworkContractTest {
         assertEquals("screenshot.png", session.attachment.originalFileName)
         assertEquals("single", session.transferMode)
         assertEquals(157286400L, session.maxFileSizeBytes)
+
+        val unbounded = 9_007_199_254_740_991L
+        val direct = session.copy(singleUploadThresholdBytes = unbounded, maxFileSizeBytes = unbounded)
+        val wire = NetworkJson.encodeToString(AttachmentUploadSessionWire.serializer(), direct)
+        assertEquals(direct, NetworkJson.decodeFromString<AttachmentUploadSessionWire>(wire))
     }
 
     @Test

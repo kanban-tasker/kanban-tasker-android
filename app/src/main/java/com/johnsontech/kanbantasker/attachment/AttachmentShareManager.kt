@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.johnsontech.kanbantasker.BuildConfig
+import com.johnsontech.kanbantasker.core.common.AttachmentFilePolicy
 import com.johnsontech.kanbantasker.core.model.DownloadedAttachment
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -82,15 +84,13 @@ class AttachmentShareManager
             }
 
         private fun validateDownloadedFile(download: DownloadedAttachment): File {
-            require(download.sizeBytes in 0..MAX_SHARED_ATTACHMENT_SIZE_BYTES) {
-                "Attachments must be 150 MB or smaller."
-            }
             val root = authorizedDownloadRoot().canonicalFile
             val source = File(download.localPath).canonicalFile
             require(source.toPath().startsWith(root.toPath()) && source.isFile) {
                 "Only an authorized attachment download can be shared."
             }
             require(source.length() == download.sizeBytes) { "The authorized attachment download changed." }
+            AttachmentFilePolicy(BuildConfig.ENVIRONMENT, root.usableSpace).checkSize(download.sizeBytes)
             return source
         }
 
@@ -109,7 +109,6 @@ class AttachmentShareManager
         private companion object {
             const val AUTHORIZED_DOWNLOAD_DIRECTORY = "authorized_downloads"
             const val SHARE_DIRECTORY = "shares"
-            const val MAX_SHARED_ATTACHMENT_SIZE_BYTES = 150L * 1024 * 1024
         }
     }
 
