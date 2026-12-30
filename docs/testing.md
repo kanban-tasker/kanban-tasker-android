@@ -8,6 +8,20 @@ Use the [tool versions and setup](../README.md) first. Run from the repository r
 
 On Windows, replace `./gradlew` with `.\gradlew.bat` in PowerShell. This command covers local tests. Use the emulator checks below for device behavior.
 
+## Verify the Kotlin build plugin
+
+Run this after changing Kotlin, Gradle, the Android Gradle plugin or the included build. Use a clean checkout, an isolated Gradle home and a trusted dependency cache. Add `--offline` if you already have the artifacts.
+
+```sh
+./gradlew --no-configuration-cache --no-build-cache -Dkotlin.caching.enabled=false \
+  -I gradle/verify-kotlin.init.gradle \
+  :verifyKotlinBuildPlugin :build-logic:verifyKotlinBuildPlugin :app:verifyKotlinBuildPlugin
+```
+
+The [check](../gradle/verify-kotlin.init.gradle) inspects the loaded plugin in all three projects, the resolved build classpaths and the enabled release runtime graphs. It fails on incomplete resolution, an unexpected plugin version or a build plugin in the app. The Android Gradle plugin may request an older version transitively. Check the selected version before drawing conclusions from that request.
+
+Keep the reviewed version in the check, [version catalog](../gradle/libs.versions.toml) and [build logic](../build-logic/build.gradle.kts) aligned. Gradle's bundled Kotlin DSL plugin previously selected a separate version affected by [GHSA-r937-wjx7-w2jp](https://github.com/advisories/GHSA-r937-wjx7-w2jp). The included build now uses the Kotlin JVM plugin and Gradle's implicit receiver annotation directly. Preserve strict checksum verification, review the new artifact bytes and retest Hilt code generation, the unit suite and an optimized release after upgrades.
+
 ## Reproduce the device checks
 
 The [verification workflow](../.github/workflows/ci.yml) uses a disposable Pixel 6 with the API 33 AOSP ATD x86_64 image. Enable hardware virtualization. From a Bash shell run the unit build above, then use this Gradle managed device command to exercise the same six test classes as CI.

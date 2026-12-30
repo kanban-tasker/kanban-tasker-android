@@ -1,0 +1,43 @@
+// Opt-in dependency review. Run the three tasks together as described in docs/testing.md.
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.allprojects { project ->
+        if (project != root && project.path != ':app') return
+        project.tasks.register('verifyKotlinBuildPlugin') {
+            group = 'verification'
+            doLast {
+                def expected = '2.4.21'
+                def plugin = 'org.jetbrains.kotlin:kotlin-gradle-plugin'
+                def checkGraph = { config, packaged ->
+                    def graph = config.incoming.resolutionResult
+                    if (graph.allDependencies.any { it instanceof UnresolvedDependencyResult }) {
+                        throw new GradleException("Incomplete dependency graph for ${config.name}")
+                    }
+                    def selected = graph.allComponents.collect { it.moduleVersion }
+                        .findAll { it && "${it.group}:${it.name}".toString() == plugin }
+                        .collect { it.version }
+                    if (selected != (packaged ? [] : [expected])) {
+                        throw new GradleException("Unexpected Kotlin build plugin in ${config.name}: ${selected}")
+                    }
+                    logger.lifecycle("${root.name}${project.path} ${config.name} Kotlin plugin: ${selected}")
+                }
+                // An app subproject can inherit the root plugin without declaring its own dependency.
+                def type = project.buildscript.classLoader.loadClass('org.jetbrains.kotlin.gradle.plugin.KotlinBasePluginWrapper')
+                def jar = type.protectionDomain.codeSource.location.path.tokenize('/').last()
+                if (!jar.startsWith("kotlin-gradle-plugin-${expected}-") && jar != "kotlin-gradle-plugin-${expected}.jar") {
+                    throw new GradleException("Unexpected Kotlin plugin loaded by ${root.name}${project.path}: ${jar}")
+                }
+                logger.lifecycle("${root.name}${project.path} loaded ${jar}")
+                if (project == root) checkGraph(project.buildscript.configurations.classpath, false)
+                if (root.name == 'build-logic') checkGraph(project.configurations.runtimeClasspath, false)
+                if (project.path == ':app') {
+                    def packaged = project.configurations.findAll { it.name.endsWith('ReleaseRuntimeClasspath') && it.canBeResolved }
+                    if (packaged.empty) throw new GradleException('No release variant to check')
+                    packaged.each { checkGraph(it, true) }
+                }
+            }
+        }
+    }
+}
