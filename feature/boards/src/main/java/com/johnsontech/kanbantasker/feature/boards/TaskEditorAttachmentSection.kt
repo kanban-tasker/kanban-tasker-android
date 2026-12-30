@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import com.johnsontech.kanbantasker.core.designsystem.LocalHostedCatalog
 import com.johnsontech.kanbantasker.core.model.AttachmentTransfer
 import com.johnsontech.kanbantasker.core.model.AttachmentTransferPhase
 import com.johnsontech.kanbantasker.core.model.DownloadedAttachment
@@ -66,7 +67,14 @@ internal fun AttachmentSection(
     onAction: (TaskEditorAction) -> Unit,
     onChooseAttachment: (() -> Unit)?,
 ) = EditorSection("Attachments") {
-    Text("Files up to 150 MB are uploaded directly to protected storage.", style = MaterialTheme.typography.bodySmall)
+    Text(
+        if (LocalHostedCatalog.current) {
+            "Files up to 150 MB are uploaded directly to protected storage."
+        } else {
+            "Files upload directly to protected storage. Your server sets the size limit."
+        },
+        style = MaterialTheme.typography.bodySmall,
+    )
     EmptyAttachmentsMessage(state)
     SavedAttachmentCatalog(state, onAction)
     state.attachmentTransfers.filter { it.phase.isVisibleTransfer() }.forEach { transfer ->

@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.johnsontech.kanbantasker.core.common.AttachmentFilePolicy
 import com.johnsontech.kanbantasker.core.model.AttachmentTransfer
 import com.johnsontech.kanbantasker.core.model.AttachmentTransferPhase
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,12 +50,13 @@ class AttachmentTransferStore
             withContext(Dispatchers.IO) {
                 val uri = Uri.parse(contentUri)
                 val metadata = context.contentResolver.readMetadata(uri)
-                if (metadata.sizeBytes >= 0) requireAllowedAttachmentSize(metadata.sizeBytes)
                 val clientUploadId = UUID.randomUUID().toString()
                 val folder = transferAccountFolder(context, environment, accountId)
                 folder.mkdirs()
+                val policy = AttachmentFilePolicy(environment, folder.usableSpace)
+                if (metadata.sizeBytes >= 0) policy.checkSize(metadata.sizeBytes)
                 val stagedFile = File(folder, "$clientUploadId.bin")
-                val copied = files.copyAndHash(uri, stagedFile)
+                val copied = files.copyAndHash(uri, stagedFile, policy)
                 val job =
                     AttachmentTransferJob(
                         clientUploadId = clientUploadId,
@@ -170,8 +172,6 @@ class AttachmentTransferStore
         }
 
         companion object {
-            const val MAX_ATTACHMENT_SIZE_BYTES = 150L * 1024 * 1024
-
             internal fun sanitizeFileName(value: String): String {
                 val leaf = value.substringAfterLast('/').substringAfterLast('\\').trim()
                 val normalized = leaf.filterNot(Char::isISOControl)
@@ -187,12 +187,13 @@ private class AttachmentTransferFiles(
     fun copyAndHash(
         uri: Uri,
         destination: File,
+        policy: AttachmentFilePolicy,
     ): CopiedFile {
         val digest = MessageDigest.getInstance("SHA-256")
         val temporary = File(destination.parentFile, "${destination.name}.tmp")
         val result =
             runCatching {
-                val copied = copyBytes(uri, temporary, digest)
+                val copied = copyBytes(uri, temporary, digest, policy)
                 moveIntoPlace(temporary, destination)
                 CopiedFile(copied, digest.digest().toHex())
             }
@@ -256,12 +257,13 @@ private class AttachmentTransferFiles(
         uri: Uri,
         destination: File,
         digest: MessageDigest,
+        policy: AttachmentFilePolicy,
     ): Long {
         var copied = 0L
         context.contentResolver.openInputStream(uri).use { input ->
             requireNotNull(input) { "The selected file is no longer available." }
             FileOutputStream(destination).buffered().use { output ->
-                copied = copyAttachmentBytes(input, output, digest)
+                copied = copyAttachmentBytes(input, output, digest, policy)
             }
         }
         return copied
@@ -311,36 +313,23 @@ private fun transferMetadataFile(
     clientUploadId: String,
 ): File = File(transferAccountFolder(context, environment, accountId), "$clientUploadId.$METADATA_EXTENSION")
 
-private fun checkedAttachmentTotal(
-    current: Long,
-    read: Int,
-): Long {
-    val total = current + read
-    requireAllowedAttachmentSize(total)
-    return total
-}
-
-private fun copyAttachmentBytes(
+internal fun copyAttachmentBytes(
     input: InputStream,
     output: OutputStream,
     digest: MessageDigest,
+    policy: AttachmentFilePolicy,
 ): Long {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var copied = 0L
     while (true) {
         val read = input.read(buffer)
         if (read < 0) break
-        copied = checkedAttachmentTotal(copied, read)
+        copied += read
+        policy.checkSize(copied)
         digest.update(buffer, 0, read)
         output.write(buffer, 0, read)
     }
     return copied
-}
-
-private fun requireAllowedAttachmentSize(sizeBytes: Long) {
-    require(sizeBytes in 0..AttachmentTransferStore.MAX_ATTACHMENT_SIZE_BYTES) {
-        "Attachments must be 150 MB or smaller."
-    }
 }
 
 private fun safeTransferSegment(value: String): String = value.filter { it.isLetterOrDigit() || it in "-_" }
