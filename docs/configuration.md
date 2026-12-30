@@ -43,7 +43,7 @@ The default `BOARDS_AUTH_MODE=oidc` uses your server's OIDC login. You can inste
 
 Leave the `BOARDS_OFFICIAL` environment variable unset for both self-hosted sign-in modes. Only an exact value of `true` in the process environment selects managed variants. Setting it in `gradle.properties` or with `-P` has no effect. The two editions build separately.
 
-Managed builds take provider registrations and upload signing settings from the process environment only. They ignore self-hosted settings and reject Android signing and version overrides injected through Gradle. The separate Play Local debug endpoint applies only to that test variant. Staging and Production retain their bundled service addresses and Play Billing settings. Publishing and store authority remain outside this checkout.
+Managed CI builds take provider registrations and upload signing settings from the process environment only. For local use see [Managed development in Android Studio](#managed-development-in-android-studio). They ignore self-hosted settings and reject Android signing and version overrides injected through Gradle. The separate Play Local debug endpoint applies only to that test variant. Staging and Production retain their bundled service addresses and Play Billing settings. Publishing and store authority remain outside this checkout.
 
 The following environment names document the contract used by the [app build](../app/build.gradle.kts). Self-hosted installations leave these empty. The variants use separate registrations. Do not put any private signing material in a developer override.
 
@@ -80,3 +80,18 @@ Independent builds send files through the upload session issued by your API. The
 Official builds retain the 150 MiB local upload and sharing limit. Azure block transfers must fit [Azure's block list](https://learn.microsoft.com/en-us/rest/api/storageservices/put-block-list). When storing very large files on Azure, choose a server block size that produces at most 50,000 blocks. Filesystem and S3-compatible uploads use a single request.
 
 [Register providers](independent-providers.md) · [Architecture](architecture.md) · [Overview](../README.md)
+
+### Managed development in Android Studio
+
+The default checkout is self-hosted. Official maintainers can opt in on **one trusted checkout** by adding a line to the ignored `local.properties` beside `settings.gradle.kts`. Preserve Android Studio’s existing `sdk.dir` entry.
+
+```properties
+kanban.managedProfileDir=C:/private/android-profile
+```
+
+Use an absolute path outside this checkout. The external directory must contain the approved `managed.properties`. Do not copy it into the project, place the pointer in shared Gradle properties or commit machine-specific paths. Use forward slashes on Windows. Sync the project after adding, removing or changing the pointer. Remove it and sync again to restore the independent variants. A missing or malformed profile stops the build.
+
+- The profile supplies public registration metadata for Development, Staging and Production. It contains no signing key, password, OAuth client secret or Firebase client key. [StudioProfile](../build-logic/src/main/kotlin/StudioProfile.kt) defines the accepted fields. The registered release callbacks match the certificates installed by Play. A local Staging debug install uses its separately registered debug callback.
+- For this local workflow only, provide each restricted Android Firebase client key through its `KANBAN_FIREBASE_API_KEY_*` environment variable or the corresponding entry in your **Gradle user home** `gradle.properties`. The environment wins. Never provide it through `-P` or a project file. Credentials and server permissions still belong outside the client. A missing client key disables Firebase initialization in debug and blocks release packaging for that environment.
+- Studio reads the Android display version and integer code from [release-versions.json](../release-versions.json). Review and advance both the release record and private build floors before distribution. A signing attempt checks the chosen keystore’s public certificate against the matching upload identity. Use the existing external keystore and alias in **Build → Generate Signed Bundle / APK**. Select **Android App Bundle** and the matching release variant for Play. Never distribute a locally signed upload APK as a Play-signed update.
+- The local path does not enable a hosted deployment or an upload. Explicit `BOARDS_OFFICIAL=true` keeps the environment-only build path and rejects Studio signing and version overrides. CI never activates a local profile. Independent distributions continue using their own package IDs, origins and signing keys as explained in [Compatibility](../COMPATIBILITY.md).

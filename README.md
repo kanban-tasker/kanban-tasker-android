@@ -43,6 +43,7 @@ Replace both origins before building. A different API or authentication mode can
 ## Work on the app
 
 - [Architecture and module map](docs/architecture.md) traces a task from the UI to the data and network layers.
+- [Android Studio for official builds](docs/configuration.md#managed-development-in-android-studio) explains checkout-specific opt-in, registration recovery and using the existing upload identity. Self-hosters can skip it.
 - [Configuration reference](docs/configuration.md) covers Gradle properties, environment variables, sign-in, operator links and plan visibility.
 - [Local tests and emulator acceptance](docs/testing.md) covers both server Billing modes and upgrade checks.
 

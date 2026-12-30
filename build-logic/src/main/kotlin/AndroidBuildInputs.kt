@@ -2,12 +2,20 @@
 class AndroidBuildInputs(
     private val environment: (String) -> String?,
     private val property: (String) -> String?,
+    private val studio: StudioProfile? = null,
+    private val firebaseRegistration: (String) -> String? = { null },
 ) {
-    val official = environment("BOARDS_OFFICIAL") == "true"
+    val official = studio != null || environment("BOARDS_OFFICIAL") == "true"
+    val studioSigning = studio != null && injectedOverrides.any { it.contains(".signing.") && property(it) != null }
 
     init {
         // The Android plugin also has a direct Gradle route to replace signing or version settings.
-        if (official) {
+        if (studio != null) {
+            require(environment("BOARDS_OFFICIAL") == null)
+            require(injectedOverrides.none { it.contains(".version.") && property(it) != null }) {
+                "Use release-versions.json to change the official version."
+            }
+        } else if (official) {
             require(injectedOverrides.none { property(it) != null }) {
                 "Remove injected Android signing and version properties from the official build."
             }
@@ -16,6 +24,16 @@ class AndroidBuildInputs(
 
     fun managed(name: String): String {
         require(name.startsWith("KANBAN_"))
+        if (studio != null) {
+            if (name in firebaseKeys) {
+                return (environment(name) ?: firebaseRegistration(name)).orEmpty().also {
+                    require(it.isEmpty() || it.matches(Regex("AIza[0-9A-Za-z_-]{35}"))) {
+                        "Invalid client registration for $name."
+                    }
+                }
+            }
+            return studio.value(name)
+        }
         return if (official) environment(name).orEmpty() else ""
     }
 
@@ -26,6 +44,11 @@ class AndroidBuildInputs(
     }
 
     private companion object {
+        val firebaseKeys = setOf(
+            "KANBAN_FIREBASE_API_KEY_DEVELOPMENT",
+            "KANBAN_FIREBASE_API_KEY_STAGING",
+            "KANBAN_FIREBASE_API_KEY_PRODUCTION",
+        )
         val injectedOverrides = listOf(
             "android.injected.signing.store.type",
             "android.injected.signing.store.file",
