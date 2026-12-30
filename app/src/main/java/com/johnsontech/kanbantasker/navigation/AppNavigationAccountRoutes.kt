@@ -110,14 +110,11 @@ private fun AppNavigationHost.AccountSettingsRoute(backStack: MutableList<NavKey
         onBack = { backStack.popNavigationDestination() },
         hostedProviders = BuildConfig.ENVIRONMENT != "community",
         providers =
-            if (BuildConfig.ENVIRONMENT != "community") {
-                AccountIdentityProvider.entries.toSet()
-            } else {
-                buildSet {
-                    if (BuildConfig.ENTRA_CLIENT_ID.isNotBlank()) add(AccountIdentityProvider.MICROSOFT)
-                    if (BuildConfig.GOOGLE_SIGN_IN_ENABLED) add(AccountIdentityProvider.GOOGLE)
-                    if (activity.canUseAppleSignIn()) add(AccountIdentityProvider.APPLE)
-                }
+            buildSet {
+                val hosted = BuildConfig.ENVIRONMENT != "community"
+                if (BuildConfig.ENTRA_CLIENT_ID.isNotBlank()) add(AccountIdentityProvider.MICROSOFT)
+                if (hosted || BuildConfig.GOOGLE_SIGN_IN_ENABLED) add(AccountIdentityProvider.GOOGLE)
+                if (hosted || activity.canUseAppleSignIn()) add(AccountIdentityProvider.APPLE)
             },
         about =
             AccountAboutInfo(

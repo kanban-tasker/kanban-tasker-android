@@ -85,6 +85,17 @@ class StudioProfileTest {
     }
 
     @Test
+    fun microsoftRedirectFollowsTheInstalledSigner() {
+        val profile = StudioProfile.parse(settings, version)
+        assertNull(profile.microsoftRedirectOverride("development", "debug", false))
+        assertEquals("debug", profile.microsoftRedirectOverride("staging", "debug", false))
+        assertEquals("", profile.microsoftRedirectOverride("production", "debug", false))
+        assertNull(profile.microsoftRedirectOverride("staging", "release", false))
+        assertNull(profile.microsoftRedirectOverride("production", "release", false))
+        assertEquals("upload", profile.microsoftRedirectOverride("production", "release", true))
+    }
+
+    @Test
     fun requireMatchingUploadCertificateAndAnIncreasingVersion() {
         val source = StudioProfile.parse(settings, version)
         assertEquals("staging", source.authorize("a".repeat(64)))
@@ -95,6 +106,12 @@ class StudioProfileTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             StudioProfile.parse(settings, version.replace("+13", "+12")).authorize("a".repeat(64))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            StudioProfile.parse(settings, version.replace("+13", "+12")).authorize("b".repeat(64))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            StudioProfile.parse(settings.replace("PRODUCTION=11", "PRODUCTION=13"), version).authorize("a".repeat(64))
         }
         assertThrows(IllegalArgumentException::class.java) { source.signedFlavor({ null }, tmp.root) }
     }

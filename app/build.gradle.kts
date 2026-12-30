@@ -408,17 +408,17 @@ androidComponents {
             if (isApk) require(flavor == "production" &&
                 gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
             ) { "Use an app bundle for Play. Staging APK tests use stagingDebug." }
-            val override = when {
-                flavor == "staging" && variant.buildType == "debug" -> "KANBAN_ENTRA_REDIRECT_URI_STAGING_LOCAL"
-                flavor == "production" && isApk -> "KANBAN_ENTRA_REDIRECT_URI_PRODUCTION_UPLOAD"
-                else -> null
-            }
-            if (override != null) {
-                val value = environmentValue(override)
+            val value = studioProfile.microsoftRedirectOverride(flavor, variant.buildType, isApk)
+            if (value != null) {
                 val host = if (flavor == "staging") "com.johnsontech.kanbantasker.staging" else "com.johnsontech.kanbantasker"
                 val redirect = msalRedirect(value, host)
                 variant.manifestPlaceholders.put("msalRedirectPath", redirect.path)
                 variant.buildConfigFields?.put("ENTRA_REDIRECT_URI", BuildConfigField("String", "\"$value\"", null))
+                if (value.isEmpty()) {
+                    for (field in listOf("ENTRA_CLIENT_ID", "ENTRA_SCOPES")) {
+                        variant.buildConfigFields?.put(field, BuildConfigField("String", "\"\"", null))
+                    }
+                }
             }
             if (variant.buildType == "release" && flavor in setOf("staging", "production")) {
                 val key = "KANBAN_FIREBASE_API_KEY_${flavor.uppercase()}"

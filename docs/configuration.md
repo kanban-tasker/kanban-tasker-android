@@ -14,7 +14,7 @@ The app reads these settings at **build time**. Rebuild and install the new APK 
 | `BOARDS_GOOGLE_SERVER_CLIENT_ID` | Empty | Google's web client ID for the API audience. Register the package and certificate separately. |
 | `BOARDS_APPLE_ENABLED` | `false` | Set to `true` for your server's Apple web flow. Register the matching callback first. |
 | `BOARDS_SUPPORT_URL`, `BOARDS_PRIVACY_URL` | Empty | Optional public HTTPS pages in Account settings. Empty hides the respective link. |
-| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `1`, `1.0.3-local` | Process environment, both build families. Increase the integer code for an update and set its display version. The independent flavor appends `-community` to the version name. |
+| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `1`, `1.0.3-local` | Process environment for independent and managed CI builds. A local managed profile reads `release-versions.json` instead. Increase the integer code for an update and set its display version. The independent flavor appends `-community` to the version name. |
 
 ## Use another server
 
@@ -93,5 +93,19 @@ Use an absolute path outside this checkout. The external directory must contain 
 
 - The profile supplies public registration metadata for Development, Staging and Production. It contains no signing key, password, OAuth client secret or Firebase client key. [StudioProfile](../build-logic/src/main/kotlin/StudioProfile.kt) defines the accepted fields. The registered release callbacks match the certificates installed by Play. A local Staging debug install uses its separately registered debug callback.
 - For this local workflow only, provide each restricted Android Firebase client key through its `KANBAN_FIREBASE_API_KEY_*` environment variable or the corresponding entry in your **Gradle user home** `gradle.properties`. The environment wins. Never provide it through `-P` or a project file. Credentials and server permissions still belong outside the client. A missing client key disables Firebase initialization in debug and blocks release packaging for that environment.
-- Studio reads the Android display version and integer code from [release-versions.json](../release-versions.json). Review and advance both the release record and private build floors before distribution. A signing attempt checks the chosen keystore’s public certificate against the matching upload identity. Use the existing external keystore and alias in **Build → Generate Signed Bundle / APK**. Select **Android App Bundle** and the matching release variant for Play. Never distribute a locally signed upload APK as a Play-signed update.
+- Studio reads the Android display version and integer code from [release-versions.json](../release-versions.json). Choose a code above the latest known uploads and reserved counters for both packages. Keep the private profile’s two counters current. Setting either one to the proposed code before signing will block the build. A signing attempt checks the chosen keystore’s public certificate against the matching upload identity. Use the existing external keystore and alias in **Build → Generate Signed Bundle / APK**. Select **Android App Bundle** and the matching release variant for Play. Never distribute a locally signed upload APK as a Play-signed update.
 - The local path does not enable a hosted deployment or an upload. Explicit `BOARDS_OFFICIAL=true` keeps the environment-only build path and rejects Studio signing and version overrides. CI never activates a local profile. Independent distributions continue using their own package IDs, origins and signing keys as explained in [Compatibility](../COMPATIBILITY.md).
+
+#### Microsoft callbacks by installation method
+
+Microsoft’s Android redirect combines the application ID and the Base64 SHA-1 fingerprint of the **installed** signing certificate. The app passes the encoded URI to MSAL. The Android manifest matches the decoded path. Play checks the upload certificate on a bundle and signs the delivered APK with the Play app signing key.
+
+| Studio variant and delivery | Microsoft registration |
+| --- | --- |
+| `developmentDebug` on a local device | Development package and the registered debug certificate |
+| `stagingDebug` or `stagingPlayLocalDebug` on a local device | Staging package and the local debug callback |
+| `stagingRelease` or `productionRelease` bundle delivered by Play | The corresponding Play package and app signing certificate |
+| `productionRelease` APK assembled directly through the signing wizard | Production package and its separate upload certificate callback |
+| `productionDebug` | No approved debug callback. Studio omits Microsoft sign-in and account linking for this variant. |
+
+Use `apksigner verify --print-certs` on a test APK to identify the actual signer. If your debug certificate differs from the approved one, restore the original local identity or register the new debug certificate and update only the local callback. The Studio wizard rejects direct upload-signed Staging APKs. Keep debug, direct upload and Play installs on separate test devices or isolated emulators when they share a package ID and have different signers. Preserve existing app data.

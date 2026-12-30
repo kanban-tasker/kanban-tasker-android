@@ -10,6 +10,15 @@ class StudioProfile private constructor(private val fields: Map<String, String>)
 
     fun value(name: String): String = fields[name].orEmpty()
 
+    /** null keeps the flavor default. An empty redirect disables an unregistered signer. */
+    fun microsoftRedirectOverride(flavor: String, buildType: String?, directApk: Boolean): String? =
+        when {
+            flavor == "staging" && buildType == "debug" -> value("KANBAN_ENTRA_REDIRECT_URI_STAGING_LOCAL")
+            flavor == "production" && buildType == "debug" -> ""
+            flavor == "production" && directApk -> value("KANBAN_ENTRA_REDIRECT_URI_PRODUCTION_UPLOAD")
+            else -> null
+        }
+
     /** Match the certificate of the actual Studio upload key. Never read or export a private key. */
     fun signedFlavor(property: (String) -> String?, root: File): String {
         fun input(name: String) =
