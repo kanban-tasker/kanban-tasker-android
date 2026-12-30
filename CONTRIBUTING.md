@@ -26,4 +26,8 @@ Open **Settings → About → Licenses and notices** without network access. The
 
 ## Sending a change
 
+Use a [community checkout](docs/setup.md#independent-checkout) when reviewing a fork or pull request. Gradle runs project code during sync. Open unfamiliar code with a clean Gradle user home and no publisher environment, profiles or signing credentials.
+
+Review `git status --short --untracked-files=all` and `git diff --cached` locally. Stage only the intended files. Never force-add ignored settings, keystores, Firebase files, build outputs or IDE state. The project’s `gradle.properties` **is tracked**. A file named `managed.properties`, a renamed download or a copied credential may also be visible to Git. See [what to keep private](docs/setup.md#before-sharing-a-fork-or-pull-request).
+
 Explain the behavior before and after the change and list which checks ran. Call out any required configuration, migration or rollback steps. Keep local settings, provider registrations, store files and real user data out of the diff. List the source and redistribution terms of new dependencies and assets. Use the [private process](SECURITY.md) for sensitive reports.

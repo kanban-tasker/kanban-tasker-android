@@ -1,5 +1,6 @@
 import VerifyDevelopmentFirebaseEnvironmentTask
 import com.android.build.api.dsl.ManagedVirtualDevice
+import com.android.build.api.variant.BuildConfigField
 import org.gradle.api.GradleException
 import java.net.URI
 
@@ -16,12 +17,13 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
-val kanbanVersionName =
+val studioProfile = StudioProfile.load(rootDir) { providers.environmentVariable(it).orNull }
+val kanbanVersionName = studioProfile?.versionName ?:
     providers
         .environmentVariable("KANBAN_VERSION_NAME")
         .orElse("1.0.3-local")
         .get()
-val kanbanVersionCode =
+val kanbanVersionCode = studioProfile?.versionCode ?:
     providers
         .environmentVariable("KANBAN_VERSION_CODE")
         .map(String::toInt)
@@ -38,6 +40,12 @@ val playLocalApiBaseUrl =
 val buildInputs = AndroidBuildInputs(
     environment = { providers.environmentVariable(it).orNull },
     property = { providers.gradleProperty(it).orNull },
+    studio = studioProfile,
+    firebaseRegistration = { StudioProfile.firebaseRegistration(gradle.gradleUserHomeDir, it) },
+)
+val signingFlavor = studioProfile?.takeIf { buildInputs.studioSigning }?.signedFlavor(
+    property = { providers.gradleProperty(it).orNull },
+    root = rootDir,
 )
 
 fun environmentValue(name: String): String = buildInputs.managed(name)
@@ -384,8 +392,43 @@ androidComponents {
         val flavor = variant.productFlavors.first { it.first == "environment" }.second
         val managedVariant = flavor != "community"
         if (managedVariant != buildInputs.official) variant.enable = false
+        if (signingFlavor != null && (variant.buildType != "release" || flavor != signingFlavor)) {
+            // A wizard invocation can only package the application whose upload key was selected.
+            variant.enable = false
+        }
         if (flavor == "community" && variant.buildType == "release" &&
             (!boardsApi.startsWith("https://") || !boardsWeb.startsWith("https://"))) variant.enable = false
+    }
+    onVariants(selector().all()) { variant ->
+        if (studioProfile != null) {
+            val flavor = variant.productFlavors.first { it.first == "environment" }.second
+            val isApk = signingFlavor != null && gradle.startParameter.taskNames.any {
+                it.substringAfterLast(':').startsWith("assemble") || it.substringAfterLast(':').startsWith("package")
+            }
+            if (isApk) require(flavor == "production" &&
+                gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
+            ) { "Use an app bundle for Play. Staging APK tests use stagingDebug." }
+            val value = studioProfile.microsoftRedirectOverride(flavor, variant.buildType, isApk)
+            if (value != null) {
+                val host = if (flavor == "staging") "com.johnsontech.kanbantasker.staging" else "com.johnsontech.kanbantasker"
+                val redirect = msalRedirect(value, host)
+                variant.manifestPlaceholders.put("msalRedirectPath", redirect.path)
+                variant.buildConfigFields?.put("ENTRA_REDIRECT_URI", BuildConfigField("String", "\"$value\"", null))
+                if (value.isEmpty()) {
+                    for (field in listOf("ENTRA_CLIENT_ID", "ENTRA_SCOPES")) {
+                        variant.buildConfigFields?.put(field, BuildConfigField("String", "\"\"", null))
+                    }
+                }
+            }
+            if (variant.buildType == "release" && flavor in setOf("staging", "production")) {
+                val key = "KANBAN_FIREBASE_API_KEY_${flavor.uppercase()}"
+                val complete = environmentValue(key).isNotBlank()
+                val suffix = variant.name.replaceFirstChar(Char::uppercaseChar)
+                tasks.matching { it.name == "pre${suffix}Build" }.configureEach {
+                    doFirst { require(complete) { "Set $key outside Git before preparing a managed release." } }
+                }
+            }
+        }
     }
     beforeVariants(
         selector()

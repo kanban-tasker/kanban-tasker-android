@@ -329,7 +329,7 @@ class MainActivity : ComponentActivity() {
                 SignInScreen(
                     onServerSignIn = if (BuildConfig.SERVER_OIDC) ::beginServerLogin else null,
                     independent = BuildConfig.ENVIRONMENT == "community",
-                    microsoftEnabled = BuildConfig.ENVIRONMENT != "community" || environment.entraClientId.isNotEmpty(),
+                    microsoftEnabled = environment.entraClientId.isNotBlank(),
                     appleEnabled = appleEnabled,
                     state = authViewModel.state.collectAsState().value,
                     googleSignInEnabled = environment.googleSignInEnabled,
