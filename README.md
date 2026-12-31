@@ -9,7 +9,7 @@
 
 [Prioritize work on Android (33 s, silent MP4)](docs/demos/android-priorities.mp4) · Finish the cover checklist, drag the card to Done and change another task’s priority. Filter Today to see high-priority tasks.
 
-The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
+The examples use fictional data in dark mode. Both light and dark modes are supported.
 
 ## Choose a starting point
 
