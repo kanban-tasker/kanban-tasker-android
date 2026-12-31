@@ -1,0 +1,25 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+
+// Resolve the independent application only. Managed builds have different inputs.
+gradle.afterProject { project ->
+    if (project.path == ':app' && project.gradle.parent == null) {
+        project.tasks.register('releaseInventory') {
+            doLast {
+                def cfg = project.configurations.getByName('communityReleaseRuntimeClasspath')
+                def graph = cfg.incoming.resolutionResult
+                def missing = graph.allDependencies.findAll { it instanceof UnresolvedDependencyResult }
+                if (!missing.empty) {
+                    throw new GradleException("Unresolved release dependencies: " + missing*.requested)
+                }
+                def coordinates = graph.allComponents.collect { it.id }
+                    .findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { [it.group, it.module, it.version] }
+                def output = project.layout.buildDirectory.file('inventory/runtime.json').get().asFile
+                output.parentFile.mkdirs()
+                output.setText(JsonOutput.toJson(coordinates), 'UTF-8')
+            }
+        }
+    }
+}
