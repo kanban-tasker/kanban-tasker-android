@@ -31,3 +31,6 @@ local.properties
 .idea/
 *.local
 .kotlin/
+
+# Regenerate these from the release checkout.
+/release-inventory/
