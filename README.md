@@ -7,7 +7,7 @@
   <img src="docs/images/android-phone-today.png" alt="Four tasks due today on an Android phone" width="27%">
 </p>
 
-[Watch the Android demo (26 s, silent MP4)](docs/demos/android-demo.mp4) · Check off a cover design step, drag a card to Done, raise a priority and filter Today for high-priority work.
+[Prioritize work on Android (33 s, silent MP4)](docs/demos/android-priorities.mp4) · Finish the cover checklist, drag the card to Done and change another task’s priority. Filter Today to see high-priority tasks.
 
 The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
 
