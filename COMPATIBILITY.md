@@ -26,9 +26,9 @@ Enter the password at the signing prompt. Check the package, version and signing
 
 ## Test an in-place upgrade
 
-1. Use a disposable emulator and test server. Install the previous APK, sign in, edit a task and upload a small file. Confirm both reach the server. Keep a tested backup of the database and attachment storage.
+1. [Select a disposable emulator](README.md#connect-to-a-local-installation) and use a test server. Install the previous APK, sign in, edit a task and upload a small file. Confirm both reach the server. Keep a tested backup of the database and attachment storage.
 2. Build the new APK with the same settings and a higher integer `KANBAN_VERSION_CODE` in the build environment. Confirm its package and signing certificate match the old APK.
-3. Run `adb -s "$ANDROID_SERIAL" install -r -t app/build/outputs/apk/community/debug/*.apk` for that debug installation. If Android refuses the update, check the certificate, package and version. Do not uninstall or clear storage to force it.
+3. Run `adb -s "$ANDROID_SERIAL" install -r -t app/build/outputs/apk/community/debug/app-community-debug.apk` for that debug installation. If Android refuses the update, check the certificate, package and version. Do not uninstall or clear storage to force it.
 4. Reopen the app, check the signed-in account and workspace, then verify the edited task and open the file. Interrupt a test upload, restore connectivity and verify the file reaches only the intended workspace.
 
 Keep the prior client in server acceptance tests. For recovery, first test a forward build of the last known good client against a copy of the upgraded installation. Verify local storage and API compatibility before distributing it with a higher version code. Reinstalling an older APK does not restore local data or reverse a server migration.
