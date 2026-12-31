@@ -2,6 +2,24 @@
 
 Start with [one-time setup](setup.md) to choose a checkout, save server settings or prepare a private publishing environment.
 
+## Server profiles and build variants
+
+Choose a [profile on the API](https://github.com/kanban-tasker/kanban-tasker/blob/main/docs/installation-profiles.md). The Android variant selects the app identity, sign-in settings and server addresses. Switching Billing on the same independent server does not require a new APK.
+
+| API profile | Android build | Expected behavior after sign-in |
+| --- | --- | --- |
+| `SelfHosted` | `communityDebug` or `communityRelease` | Users with workspace access can work without a subscription. Billing, upgrade and credit controls are hidden. The server can still enforce storage and file limits. |
+| `SelfHostedWithBilling` | Same independent variants | Plan names, balances and limits come from your server. Your service handles purchases. |
+| `Managed` | [Provisioned publisher variants](setup.md#private-publisher-checkout) | The publisher supplies the matching registrations, signing identities and distribution settings. |
+
+Both independent profiles support [server sign-in or direct providers](independent-providers.md). For [operator-funded Kora](https://github.com/kanban-tasker/kanban-tasker/blob/main/docs/configuration.md#operator-funded-kora), configure the provider on the API. Never put the model API key in Gradle or the app.
+
+### Testing a second installation
+
+For an independent test server, use `communityDebug` with a different pair of `BOARDS_API` and `BOARDS_WEB` origins. The publisher's `staging` flavor has fixed service endpoints and callback rules. You do not need it for a private test environment. The [variant filter](../app/build.gradle.kts) excludes publisher flavors in an independent checkout. A baseline profile warning about a disabled publisher benchmark is expected there. Check the result of the requested app build and tests.
+
+After a build, open the generated `BuildConfig.java` for the selected variant under `app/build/generated/source/buildConfig/`. Inspect `ENVIRONMENT`, `API_BASE_URL`, `WEB_BASE_URL`, `SERVER_OIDC` and `PLAY_BILLING_ENABLED` locally. The local demo uses `community`, loopback ports 51470 and 51472, server sign-in and no Play checkout. If these differ, check the input order below and rebuild before signing in. Never attach the generated file to a report.
+
 ## Which settings win
 
 The [app build](../app/build.gradle.kts) selects one family of variants before reading provider settings. Sync Studio and rebuild the APK after an input changes.

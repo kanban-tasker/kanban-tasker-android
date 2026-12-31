@@ -8,6 +8,8 @@ Use the [tool versions and setup](../README.md) first. Run from the repository r
 
 On Windows, replace `./gradlew` with `.\gradlew.bat` in PowerShell. This command covers local tests. Use the emulator checks below for device behavior.
 
+For a focused sign-in and configuration check, run `./gradlew :build-logic:test :app:testCommunityDebugUnitTest :core:auth:testDebugUnitTest :feature:auth:testDebugUnitTest`. Check the XML files under each module's `build/test-results/` for the number of tests and skips. Run once with network access before trying `--offline`. A cached Gradle distribution alone does not include the Kotlin plugins or app dependencies.
+
 ## Verify the Kotlin build plugin
 
 Run this after changing Kotlin, Gradle, the Android Gradle plugin or the included build. Use a clean checkout, an isolated Gradle home and a trusted dependency cache. Add `--offline` if you already have the artifacts.
@@ -41,7 +43,7 @@ With the API Compose sandbox, reverse 51470 through 51472. Local file attachment
 Use the API's independent disposable installation, with one browser-enabled emulator and the [reverse ports from setup](../README.md#connect-to-a-local-installation). Select the intended emulator with `ANDROID_SERIAL` before running adb commands. Do not use a personal device. Wait for the API and the identity issuer to be ready.
 
 1. Use the demo member account to sign in through the browser. Check for exactly one default workspace. Create a board and a task due today with an all-day date. Compare Today, Calendar and the editor after a cold launch.
-2. With Billing off, inspect More and Account settings. Payment and upgrade controls should be absent. Upload a small test document, reload and download it. Android's background scheduler can queue transfers while the emulator has no validated network even if adb can reach the API.
+2. With Billing off, inspect More and Account settings. Payment, upgrade and credit controls should be absent. Upload a small test document, reload and compare the download with the original. Android's background scheduler can queue transfers while the emulator has no validated network even if adb can reach the API.
 3. With the API's optional Billing example enabled, refresh account access. Verify that Billing shows the configured plan and limits. Reach the workspace limit in the disposable account and check that further creation is denied without offering Play checkout.
 4. Sign out, check that the prior workspace is no longer displayed, and retire the isolated emulator and disposable server data when finished.
 

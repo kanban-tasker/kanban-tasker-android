@@ -86,7 +86,7 @@ class ReleaseEnvironmentPolicyTest {
     fun `accepts an explicit https tunnel for staging play local`() {
         ReleaseEnvironmentPolicy.verifyPlayLocalEndpoint(
             "API_BASE_URL",
-            "https://kanban-tasker.ngrok.dev/",
+            "https://demo-tunnel.example.org/",
         )
     }
 
@@ -95,7 +95,7 @@ class ReleaseEnvironmentPolicyTest {
         val invalid =
             listOf(
                 "",
-                "http://kanban-tasker.ngrok.dev/",
+                "http://demo-tunnel.example.org/",
                 "https://api-staging.kanbantasker.app/",
                 "https://api.kanbantasker.app/",
                 "https://billing-staging.johnsontech.co/",
