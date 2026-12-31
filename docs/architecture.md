@@ -54,6 +54,6 @@ This shows a typical request. Use each module's `build.gradle.kts` for exact com
 
 ## Build boundaries
 
-[AndroidBuildInputs](../build-logic/src/main/kotlin/AndroidBuildInputs.kt) selects which settings are readable. [IndependentAuth](../build-logic/src/main/kotlin/IndependentAuth.kt) maps the API origin and auth mode to an application ID. The [app build](../app/build.gradle.kts) wires these values into the package. Changing a screen label never changes that identity.
+[AndroidBuildInputs](../build-logic/src/main/kotlin/AndroidBuildInputs.kt) selects which settings are readable. [StudioProfile](../build-logic/src/main/kotlin/StudioProfile.kt) handles explicit checkout-local opt-in, external registration metadata and upload certificate checks. The private CI path ignores the pointer. [IndependentAuth](../build-logic/src/main/kotlin/IndependentAuth.kt) maps the API origin and auth mode to an application ID. The [app build](../app/build.gradle.kts) wires these values into the package. Changing a screen label never changes that identity.
 
 [Configuration](configuration.md) · [Testing](testing.md) · [Compatibility](../COMPATIBILITY.md)

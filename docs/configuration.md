@@ -1,8 +1,31 @@
 # Android configuration
 
+Start with [one-time setup](setup.md) to choose a checkout, save server settings or prepare a private publishing environment.
+
+## Which settings win
+
+The [app build](../app/build.gradle.kts) selects one family of variants before reading provider settings. Sync Studio and rebuild the APK after an input changes.
+
+| Selection, checked in order | Result |
+| --- | --- |
+| Process environment contains `BOARDS_OFFICIAL=true` exactly | Managed environment build. The local profile is ignored. |
+| `BOARDS_OFFICIAL` has any other defined value, or `CI` or `GITHUB_ACTIONS` is nonblank | Independent build. A value such as `BOARDS_OFFICIAL=false` also suppresses the Studio pointer. |
+| Otherwise, root `local.properties` contains `kanban.managedProfileDir` | Managed Studio build. The external file must exist and pass validation. |
+| Otherwise | Independent `community` build. |
+
+Setting `BOARDS_OFFICIAL` with `-P` or in `gradle.properties` has no effect. Only the root `local.properties` supplies the profile pointer. Putting `BOARDS_API` or `BOARDS_WEB` there has no effect.
+
+| Input | Source in priority order |
+| --- | --- |
+| Independent server and provider settings | Gradle project property, then the process variable with the same name, then the defaults below. Managed builds ignore these settings. |
+| Studio managed registrations | External `managed.properties` only. Old provider variables and project properties cannot replace the registered identities. |
+| Studio Firebase Android client keys | Matching `KANBAN_FIREBASE_API_KEY_*` process variable, then the same key in the Gradle **user home** `gradle.properties`. An empty process value masks the saved value. |
+| Version | Studio uses [release-versions.json](../release-versions.json). Independent and managed environment builds use `KANBAN_VERSION_CODE` and `KANBAN_VERSION_NAME` from the process environment or the defaults below. |
+| Play Local API only | Gradle property `kanban.playLocalApiBaseUrl`, then `KANBAN_PLAY_LOCAL_API_BASE_URL`. Neither changes the standard Staging or Production endpoint. |
+
 ## Pick your inputs
 
-The app reads these settings at **build time**. Rebuild and install the new APK after a change. For self-hosted `BOARDS_*` settings, `-P` or your user-level Gradle properties take precedence over environment variables. `BOARDS_OFFICIAL` is an exception. Leave it unset. Keep client secrets, server keys and signing passwords out of the APK and the repository.
+The app reads these settings at **build time**. Keep client secrets, server keys and signing passwords out of the APK and the repository.
 
 | Input | Default | When to change it |
 | --- | --- | --- |
@@ -14,7 +37,7 @@ The app reads these settings at **build time**. Rebuild and install the new APK 
 | `BOARDS_GOOGLE_SERVER_CLIENT_ID` | Empty | Google's web client ID for the API audience. Register the package and certificate separately. |
 | `BOARDS_APPLE_ENABLED` | `false` | Set to `true` for your server's Apple web flow. Register the matching callback first. |
 | `BOARDS_SUPPORT_URL`, `BOARDS_PRIVACY_URL` | Empty | Optional public HTTPS pages in Account settings. Empty hides the respective link. |
-| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `1`, `1.0.3-local` | Process environment, both build families. Increase the integer code for an update and set its display version. The independent flavor appends `-community` to the version name. |
+| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `1`, `1.0.3-local` | Process environment for independent and managed CI builds. A local managed profile reads `release-versions.json` instead. Increase the integer code for an update and set its display version. The independent flavor appends `-community` to the version name. |
 
 ## Use another server
 
@@ -41,9 +64,7 @@ The default `BOARDS_AUTH_MODE=oidc` uses your server's OIDC login. You can inste
 
 ## Official build inputs
 
-Leave the `BOARDS_OFFICIAL` environment variable unset for both self-hosted sign-in modes. Only an exact value of `true` in the process environment selects managed variants. Setting it in `gradle.properties` or with `-P` has no effect. The two editions build separately.
-
-Managed builds take provider registrations and upload signing settings from the process environment only. They ignore self-hosted settings and reject Android signing and version overrides injected through Gradle. The separate Play Local debug endpoint applies only to that test variant. Staging and Production retain their bundled service addresses and Play Billing settings. Publishing and store authority remain outside this checkout.
+Managed CI builds use `BOARDS_OFFICIAL=true` and take provider registrations and upload signing settings from the process environment only. They reject Android signing and version overrides injected through Gradle. For local use see [Managed development in Android Studio](#managed-development-in-android-studio).
 
 The following environment names document the contract used by the [app build](../app/build.gradle.kts). Self-hosted installations leave these empty. The variants use separate registrations. Do not put any private signing material in a developer override.
 
@@ -65,7 +86,7 @@ For Android developers, `DEVELOPMENT`, `STAGING` and `PRODUCTION` are separate s
 | Firebase application ID | `KANBAN_FIREBASE_APPLICATION_ID_DEVELOPMENT`, `KANBAN_FIREBASE_APPLICATION_ID_STAGING`, `KANBAN_FIREBASE_APPLICATION_ID_PRODUCTION` |
 | Firebase sender ID | `KANBAN_FIREBASE_SENDER_ID_DEVELOPMENT`, `KANBAN_FIREBASE_SENDER_ID_STAGING`, `KANBAN_FIREBASE_SENDER_ID_PRODUCTION` |
 
-Official credentials come from a private runner. Injected `android.injected.signing.*` and `android.injected.version.*` overrides are rejected for the keys listed in [AndroidBuildInputs](../build-logic/src/main/kotlin/AndroidBuildInputs.kt). These include store type, file and password, key alias and password, v1 and v2 signing flags, version code and name. The public build can be signed independently with your own key.
+In environment-only builds, [AndroidBuildInputs](../build-logic/src/main/kotlin/AndroidBuildInputs.kt) rejects injected overrides for store type, file and password, key alias and password, v1 and v2 signing flags, version code and name. Studio accepts the signing wizard for a verified upload identity and rejects injected version changes.
 
 ## Development tools
 
@@ -78,5 +99,45 @@ Official credentials come from a private runner. Injected `android.injected.sign
 Independent builds send files through the upload session issued by your API. The server controls per-file size, account quotas and plan access. The client needs enough free storage to stage each file or prepare a copy for sharing. A picker batch is limited to 20 items. Upload sessions always include a numeric `maxFileSizeBytes`, even when your installation has no configured file limit.
 
 Official builds retain the 150 MiB local upload and sharing limit. Azure block transfers must fit [Azure's block list](https://learn.microsoft.com/en-us/rest/api/storageservices/put-block-list). When storing very large files on Azure, choose a server block size that produces at most 50,000 blocks. Filesystem and S3-compatible uploads use a single request.
+
+## Managed development in Android Studio
+
+Follow [private publisher setup](setup.md#private-publisher-checkout) to point the trusted checkout at the external directory. [StudioProfile](../build-logic/src/main/kotlin/StudioProfile.kt) validates `managed.properties` as one literal `NAME=value` per line. Blank lines and comments beginning with `#` are allowed. Unknown, missing and duplicate fields fail validation.
+
+| Required external profile fields | What belongs there |
+| --- | --- |
+| For each of `DEVELOPMENT`, `STAGING` and `PRODUCTION` | Use the [environment names](#official-build-inputs) for Microsoft client ID, callback URI and scopes, Google enabled flag and server client ID, Firebase project, application and sender IDs. All three Google flags must be `true`. The Firebase application ID must start with `1:<sender ID>:android:`. |
+| Additional Microsoft fields | `KANBAN_ENTRA_TENANT_ID`, `KANBAN_ENTRA_REDIRECT_URI_STAGING_LOCAL` and `KANBAN_ENTRA_REDIRECT_URI_PRODUCTION_UPLOAD` |
+| Upload certificates | `KANBAN_UPLOAD_SHA256_STAGING` and `KANBAN_UPLOAD_SHA256_PRODUCTION` as distinct SHA-256 fingerprints, each 64 lowercase hex digits without separators |
+| Prior build numbers | `KANBAN_LAST_CODE_STAGING` and `KANBAN_LAST_CODE_PRODUCTION` as positive integers |
+
+Keep Firebase Android client keys, keystores and credentials outside this file. Recover each client key from the matching Firebase Android registration, checking project, package, app ID and allowed signer. Supply it through the [Studio key sources](#which-settings-win). The key ships in the app and needs provider-side restrictions. A missing key disables Firebase initialization in debug and blocks Studio release packaging for Staging or Production.
+
+Run the relevant checks from the trusted checkout after sync. The Development Firebase check requires its client key. The release checks below verify generated settings and merged manifests without signing or uploading.
+
+```sh
+./gradlew :app:verifyDevelopmentFirebaseEnvironment :app:verifyDevelopmentDebugMsalRedirectManifest
+./gradlew :app:verifyStagingDebugMsalRedirectManifest
+./gradlew :app:verifyStagingReleaseReleaseEnvironment :app:verifyStagingReleaseMsalRedirectManifest
+./gradlew :app:verifyProductionReleaseReleaseEnvironment :app:verifyProductionReleaseMsalRedirectManifest
+```
+
+Before signing, compare both private counters with current uploads and reserved builds. Set the candidate in [release-versions.json](../release-versions.json) to `X.Y.Z+code` with a code above both counters and at most 2,100,000,000. Setting either counter to the proposed code before signing blocks the build. Use **Build → Generate Signed Bundle / APK → Android App Bundle** with the matching external upload keystore, alias and release variant. The certificate must match exactly one approved profile fingerprint. If it differs, check the keystore and alias before proceeding. Preserve the existing signing lineage.
+
+### Microsoft callbacks by installation method
+
+Microsoft’s Android redirect combines the application ID and the Base64 SHA-1 fingerprint of the **installed** signing certificate. The app passes the encoded URI to MSAL. The Android manifest matches the decoded path. Play checks the upload certificate on a bundle and signs the delivered APK with the Play app signing key.
+
+| Studio variant and delivery | Microsoft registration |
+| --- | --- |
+| `developmentDebug` on a local device | Development package and the registered debug certificate |
+| `stagingDebug` or `stagingPlayLocalDebug` on a local device | Staging package and the local debug callback |
+| `stagingRelease` or `productionRelease` bundle delivered by Play | The corresponding Play package and app signing certificate |
+| `productionRelease` APK assembled directly through the signing wizard | Production package and its separate upload certificate callback |
+| `productionDebug` | No approved debug callback. Studio omits Microsoft sign-in and account linking for this variant. |
+
+Use `apksigner verify --print-certs` on a test APK to identify the actual signer. If your debug certificate differs from the approved one, restore the original local identity or register the new debug certificate and update only the local callback. The Studio wizard rejects direct upload-signed Staging APKs. Keep debug, direct upload and Play installs on separate test devices or isolated emulators when they share a package ID and have different signers. Preserve existing app data.
+
+If the browser returns after Android has killed the app, the original authorization request can be lost even with the correct callback. Start a fresh sign-in from the app. Check memory pressure and activity timing before changing a registration. Never share a callback URL containing a code or state.
 
 [Register providers](independent-providers.md) · [Architecture](architecture.md) · [Overview](../README.md)
