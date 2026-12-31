@@ -34,7 +34,7 @@ In the same Google project, register the Android package plus its signing certif
 
 Direct-provider builds with an HTTPS API and a lowercase HTTPS web domain without a port register `https://<your-web-host>/mobile/callback`. Native Microsoft and Google sign-in do not need this link.
 
-Serve your package and installed certificate's SHA-256 fingerprint in `https://<your-web-host>/.well-known/assetlinks.json`. Follow the [Android App Links example in the web client](https://github.com/kanban-tasker/kanban-tasker-web-react/blob/main/examples/android-app-links/README.md). Do not log callback query strings or forward an unmatched callback to the SPA.
+Serve your package and installed certificate's SHA-256 fingerprint in `https://<your-web-host>/.well-known/assetlinks.json`. Follow the [Android App Links example in the web client](https://github.com/kanban-tasker/kanban-tasker-web/blob/main/examples/android-app-links/README.md). Do not log callback query strings or forward an unmatched callback to the SPA.
 
 Install the app and check `adb shell pm get-app-links --user cur <package>` after [Android verifies the domain](https://developer.android.com/training/app-links/verify-applinks). Open the app again. These callbacks require Android 12 or later, OS verification and link handling enabled. A user-selected unverified domain is insufficient.
 
