@@ -2,6 +2,15 @@
 
 **Boards (Self-hosted)** is the Android client for your own Kanban Tasker server. You can build the app and run unit tests without a server or a Play account. To sign in, use the [local demo](#connect-to-a-local-installation) or [your own HTTPS server](#connect-to-your-own-https-server).
 
+<p>
+  <img src="docs/images/android-checklist.png" alt="Alpine Journal on an Android tablet with inline checklists across three columns" width="68%">
+  <img src="docs/images/android-phone-today.png" alt="Four tasks due today on an Android phone" width="27%">
+</p>
+
+[Watch the Android demo (26 s, silent MP4)](docs/demos/android-demo.mp4) · Check off a cover design step, drag a card to Done, raise a priority and filter Today for high-priority work.
+
+The examples use fictional data in dark mode. Both light and dark modes are supported. [Artwork terms](ARTWORK.md)
+
 ## Choose a starting point
 
 | Goal | What you need |
