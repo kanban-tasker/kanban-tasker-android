@@ -20,19 +20,38 @@ Run `./gradlew :app:testCommunityDebugUnitTest` for a quick check without an emu
 
 ## Connect to a local installation
 
-Follow **Container quick start** in the `kanban-tasker` repository on the same computer. Wait for `http://127.0.0.1:51470/health/ready` to return HTTP 200. The demo uses ports 51470 for the API, 51471 for sign-in and 51472 for the web app.
+Run the [API container quick start](https://github.com/kanban-tasker/kanban-tasker#container-quick-start) on the same computer. The demo uses ports 51470 for the API, 51471 for Keycloak and 51472 for the web app. Wait for [API readiness](http://127.0.0.1:51470/health/ready) to return HTTP 200.
 
-Choose a clean browser-enabled emulator from `adb devices` and replace the example serial below. Run these commands in Bash from the Android project root.
+Build `communityDebug` with the [default settings](docs/configuration.md#which-settings-win). Install **Android SDK Platform-Tools** in SDK Manager. If `adb version` fails, set `ANDROID_HOME` to your SDK directory and use the first command below to add `adb` to this terminal's path.
 
-    export ANDROID_SERIAL=emulator-5554
-    adb -s "$ANDROID_SERIAL" reverse tcp:51470 tcp:51470
-    adb -s "$ANDROID_SERIAL" reverse tcp:51471 tcp:51471
-    adb -s "$ANDROID_SERIAL" reverse tcp:51472 tcp:51472
-    adb -s "$ANDROID_SERIAL" install -t app/build/outputs/apk/community/debug/*.apk
+| Shell | Add Platform-Tools to the path | Select the emulator |
+| --- | --- | --- |
+| PowerShell | `$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"` | `$ANDROID_SERIAL = "emulator-5554"` |
+| Bash | `export PATH="$ANDROID_HOME/platform-tools:$PATH"` | `export ANDROID_SERIAL=emulator-5554` |
 
-Open **Boards (Self-hosted)** and choose **Continue with single sign-on**. Use the demo account from the API setup guide. Save a task in Boards and check it in the web app using the same account and workspace.
+Start a clean browser-enabled emulator. Run `adb devices` and replace `emulator-5554` in the selection command with its serial. Open its browser once to complete any first-run screens.
 
-If the emulator cannot reach the demo after reconnecting, check `adb -s "$ANDROID_SERIAL" reverse --list` and repeat the missing forwards. Keep the default `127.0.0.1` origins for this setup. Install only one handler for the self-hosted login scheme per device. The Gradle flavor name `community` preserves existing build commands and application IDs.
+Run these commands from the Android project root in either shell for a fresh installation. Keep `127.0.0.1` in the app and server settings. The reverse mappings let the app and browser reach the same origins as the host.
+
+```sh
+adb -s "$ANDROID_SERIAL" reverse --no-rebind tcp:51470 tcp:51470
+adb -s "$ANDROID_SERIAL" reverse --no-rebind tcp:51471 tcp:51471
+adb -s "$ANDROID_SERIAL" reverse --no-rebind tcp:51472 tcp:51472
+adb -s "$ANDROID_SERIAL" install -t -R app/build/outputs/apk/community/debug/app-community-debug.apk
+```
+
+Open **Boards (Self-hosted)** and choose **Continue with single sign-on**. The local Keycloak page opens on `127.0.0.1:51471`. Sign in with a demo account from the API setup guide. When the browser returns to the app, confirm that **Today** opens.
+
+1. Open **Boards**, select **Create board**, enter a name and select **Save**.
+2. Open the new board and select **Task**. Enter a title. If the keyboard covers **Save task**, dismiss it before saving.
+3. Reopen the app and check the task in **Boards**. Sign in to the [local web app](http://127.0.0.1:51472) with the same account and check the same workspace and board.
+
+### Troubleshoot the local demo
+
+- **A command reports an existing mapping or installation.** The commands protect existing mappings and apps. Check your selected emulator before proceeding. For an update, follow the [upgrade guide](COMPATIBILITY.md#test-an-in-place-upgrade).
+- **The browser cannot reach sign-in.** Run `adb -s "$ANDROID_SERIAL" reverse --list`. Restore any missing mappings after reconnecting. Check the API and Keycloak containers on the host.
+- **Sign-in opens the wrong app.** Keep one handler for `boards-android://auth/callback` per device. Different API origins give OIDC installations separate packages, but they register the same callback. Use separate emulators to test them.
+- **The app reports an expired sign-in.** Start a new attempt from the app. The pending request lives in memory for up to ten minutes and disappears if Android ends the process. Keep callback URLs and generated demo credentials out of issues and logs.
 
 ## Connect to your own HTTPS server
 
