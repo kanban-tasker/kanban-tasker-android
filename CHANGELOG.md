@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.0
 
 Self-hosted builds ignore managed sign-in and signing inputs. Gradle properties can still configure a self-hosted server, but they cannot select the managed edition or supply its credentials.
 
