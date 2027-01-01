@@ -46,15 +46,15 @@ internal object StoreScreenshotFixtures {
 
     val tasks =
         listOf(
-            task(501, "Finalize launch checklist", "Review", "High", "Launch, Release", "2026-09-16T15:30:00Z", 2, 3),
-            task(502, "Polish onboarding copy", "In Progress", "Medium", "UX, Copy", "2026-09-16T18:00:00Z", 1, 2),
-            task(503, "Verify tablet layouts", "Review", "Critical", "Android, QA", "2026-09-17T16:00:00Z", 3, 4),
-            task(504, "Prepare support playbook", "Backlog", "Medium", "Support, Launch", "2026-09-18T19:00:00Z"),
-            task(505, "Record release notes", "In Progress", "High", "Release, Docs", "2026-09-17T20:00:00Z", 2, 2),
-            task(506, "Confirm accessibility pass", "Backlog", "High", "Accessibility, QA", "2026-09-19T17:00:00Z"),
-            task(507, "Ship notification polish", "Done", "Low", "Android, UX", "2026-09-15T13:00:00Z", 2, 2, finished = true),
-            task(508, "Review store artwork", "Review", "Medium", "Brand, Store", "2026-09-18T14:00:00Z", 1, 3),
-            task(509, "Schedule launch briefing", "Backlog", "Low", "Launch, Team", "2026-09-20T16:00:00Z"),
+            task(501, "Finalize launch checklist", "Review", "High", "Launch, Release", "2027-09-16T15:30:00Z", 2, 3),
+            task(502, "Polish onboarding copy", "In Progress", "Medium", "UX, Copy", "2027-09-16T18:00:00Z", 1, 2),
+            task(503, "Verify tablet layouts", "Review", "Critical", "Android, QA", "2027-09-17T16:00:00Z", 3, 4),
+            task(504, "Prepare support playbook", "Backlog", "Medium", "Support, Launch", "2027-09-18T19:00:00Z"),
+            task(505, "Record release notes", "In Progress", "High", "Release, Docs", "2027-09-17T20:00:00Z", 2, 2),
+            task(506, "Confirm accessibility pass", "Backlog", "High", "Accessibility, QA", "2027-09-19T17:00:00Z"),
+            task(507, "Ship notification polish", "Done", "Low", "Android, UX", "2027-09-15T13:00:00Z", 2, 2, finished = true),
+            task(508, "Review store artwork", "Review", "Medium", "Brand, Store", "2027-09-18T14:00:00Z", 1, 3),
+            task(509, "Schedule launch briefing", "Backlog", "Low", "Launch, Team", "2027-09-20T16:00:00Z"),
         )
 
     val tags =
@@ -87,9 +87,9 @@ internal object StoreScreenshotFixtures {
                 colorHex = "#2563EB",
                 items =
                     listOf(
-                        listItem(801, 81, "Confirm support coverage", "Launch, Support", "2026-09-16T14:00:00Z"),
-                        listItem(802, 81, "Share stakeholder update", "Launch, Team", "2026-09-16T17:00:00Z"),
-                        listItem(803, 81, "Archive superseded assets", "Store", "2026-09-18T18:00:00Z", complete = true),
+                        listItem(801, 81, "Confirm support coverage", "Launch, Support", "2027-09-16T14:00:00Z"),
+                        listItem(802, 81, "Share stakeholder update", "Launch, Team", "2027-09-16T17:00:00Z"),
+                        listItem(803, 81, "Archive superseded assets", "Store", "2027-09-18T18:00:00Z", complete = true),
                     ),
             ),
             TaskList(
@@ -99,8 +99,8 @@ internal object StoreScreenshotFixtures {
                 colorHex = "#A855F7",
                 items =
                     listOf(
-                        listItem(804, 82, "Large-text walkthrough", "Accessibility, QA", "2026-09-17T15:00:00Z"),
-                        listItem(805, 82, "Offline launch check", "Android, QA", "2026-09-17T19:00:00Z"),
+                        listItem(804, 82, "Large-text walkthrough", "Accessibility, QA", "2027-09-17T15:00:00Z"),
+                        listItem(805, 82, "Offline launch check", "Android, QA", "2027-09-17T19:00:00Z"),
                     ),
             ),
         )
@@ -125,9 +125,9 @@ internal object StoreScreenshotFixtures {
             workspaceId = workspace.id,
             boardId = board.id,
             title = "Plan a focused launch day",
-            createdAt = instant("2026-09-16T12:00:00Z"),
-            updatedAt = instant("2026-09-16T12:04:00Z"),
-            lastMessageAt = instant("2026-09-16T12:04:00Z"),
+            createdAt = instant("2027-09-16T12:00:00Z"),
+            updatedAt = instant("2027-09-16T12:04:00Z"),
+            lastMessageAt = instant("2027-09-16T12:04:00Z"),
             messages =
                 listOf(
                     AiConversationMessage(
@@ -135,14 +135,14 @@ internal object StoreScreenshotFixtures {
                         901,
                         "user",
                         "Help me sequence the highest-impact launch work for today.",
-                        instant("2026-09-16T12:00:00Z"),
+                        instant("2027-09-16T12:00:00Z"),
                     ),
                     AiConversationMessage(
                         912,
                         901,
                         "assistant",
                         "Start with the release checklist, then unblock tablet QA. I grouped the remaining work into a focused afternoon plan and left room for the support briefing.",
-                        instant("2026-09-16T12:01:00Z"),
+                        instant("2027-09-16T12:01:00Z"),
                         chargedCredits = 6,
                     ),
                     AiConversationMessage(
@@ -150,14 +150,14 @@ internal object StoreScreenshotFixtures {
                         901,
                         "user",
                         "Keep the store-art review after QA and before the briefing.",
-                        instant("2026-09-16T12:03:00Z"),
+                        instant("2027-09-16T12:03:00Z"),
                     ),
                     AiConversationMessage(
                         914,
                         901,
                         "assistant",
                         "Done. Store-art review now follows QA, with the launch briefing as the final scheduled block.",
-                        instant("2026-09-16T12:04:00Z"),
+                        instant("2027-09-16T12:04:00Z"),
                         chargedCredits = 4,
                     ),
                 ),
@@ -184,11 +184,11 @@ internal object StoreScreenshotFixtures {
                     accountId = "synthetic-store-preview",
                     planCode = "personal",
                     subscriptionStatus = "active",
-                    currentPeriodStart = instant("2026-09-16T00:00:00Z"),
-                    currentPeriodEnd = instant("2026-10-16T00:00:00Z"),
+                    currentPeriodStart = instant("2027-09-16T00:00:00Z"),
+                    currentPeriodEnd = instant("2027-10-16T00:00:00Z"),
                     provider = "google_play",
                     accessSource = "provider_subscription",
-                    accessExpiresAt = instant("2026-10-16T00:00:00Z"),
+                    accessExpiresAt = instant("2027-10-16T00:00:00Z"),
                     managementMode = "play_store",
                 ),
             entitlements = BillingEntitlements("kanban_tasker", "synthetic-store-preview", "personal", "active", personalFeatures()),
@@ -206,11 +206,11 @@ internal object StoreScreenshotFixtures {
                     monthlyIncludedRemaining = 250,
                     purchasedRemaining = 1_500,
                     totalRemaining = 2_500,
-                    refreshesAt = instant("2026-10-16T00:00:00Z"),
+                    refreshesAt = instant("2027-10-16T00:00:00Z"),
                     currentPeriodIncludedGranted = 250,
                     rolledOverIncludedRemaining = 750,
                     totalIncludedRemaining = 1_000,
-                    nextIncludedGrantAt = instant("2026-10-16T00:00:00Z"),
+                    nextIncludedGrantAt = instant("2027-10-16T00:00:00Z"),
                     rolloverEnabled = true,
                 ),
         )
