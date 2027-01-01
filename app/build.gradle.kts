@@ -18,16 +18,17 @@ plugins {
 }
 
 val studioProfile = StudioProfile.load(rootDir) { providers.environmentVariable(it).orNull }
+val releaseVersion = AndroidReleaseVersion.parse(rootDir.resolve("release-versions.json").readText())
 val kanbanVersionName = studioProfile?.versionName ?:
     providers
         .environmentVariable("KANBAN_VERSION_NAME")
-        .orElse("1.0.3-local")
+        .orElse(releaseVersion.name)
         .get()
 val kanbanVersionCode = studioProfile?.versionCode ?:
     providers
         .environmentVariable("KANBAN_VERSION_CODE")
         .map(String::toInt)
-        .orElse(1)
+        .orElse(releaseVersion.code)
         .get()
 
 val playLocalApiBaseUrl =

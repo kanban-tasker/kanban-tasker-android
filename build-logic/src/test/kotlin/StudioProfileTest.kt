@@ -29,6 +29,15 @@ class StudioProfileTest {
     private val version = """{"android": "2.1.0+13"}"""
 
     @Test
+    fun independentDefaultsReadTheSameReleaseAsStudio() {
+        val defaults = AndroidReleaseVersion.parse(version)
+        val profile = StudioProfile.parse(settings, version)
+        assertEquals(profile.versionName, defaults.name)
+        assertEquals(profile.versionCode, defaults.code)
+        assertThrows(IllegalStateException::class.java) { AndroidReleaseVersion.parse(version.replace("+13", "+0")) }
+    }
+
+    @Test
     fun onlyAnExplicitLocalCheckoutCanUseItsExternalProfile() {
         val root = tmp.newFolder()
         val profile = tmp.newFolder()

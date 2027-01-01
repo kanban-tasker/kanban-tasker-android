@@ -1,10 +1,17 @@
 package com.johnsontech.kanbantasker
 
+import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -13,9 +20,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.johnsontech.kanbantasker.core.common.AppError
+import com.johnsontech.kanbantasker.core.designsystem.KanbanTaskerTheme
 import com.johnsontech.kanbantasker.core.designsystem.LocalCommerceVisible
 import com.johnsontech.kanbantasker.core.model.AuthUser
 import com.johnsontech.kanbantasker.core.model.NotificationPreferences
@@ -36,6 +48,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 class AccountExperienceInstrumentedTest {
     @get:Rule
@@ -126,11 +139,51 @@ class AccountExperienceInstrumentedTest {
         compose.onAllNodesWithText("Product Workspace")[0].assertIsDisplayed()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Billing contact"))
         compose.onNodeWithText("Billing contact").assertIsDisplayed()
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Danger zone"))
-        compose.onNodeWithText("Danger zone").assertIsDisplayed()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("About"))
         compose.onNodeWithText("About").assertIsDisplayed()
         compose.onNodeWithText("Version 1.2.3 (42)").assertIsDisplayed()
         compose.onNodeWithText("Environment: development").assertIsDisplayed()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Danger zone"))
+        compose.onNodeWithText("Danger zone").assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aboutLinksToAndroidSourceWithoutCommerceOrConfiguredSupport() {
+        val opened = mutableListOf<String>()
+        val source = "https://github.com/kanban-tasker/kanban-tasker-android"
+        lateinit var inputMode: InputModeManager
+        compose.setContent {
+            inputMode = LocalInputModeManager.current
+            KanbanTaskerTheme(darkTheme = true, dynamicColor = false) {
+                CompositionLocalProvider(LocalCommerceVisible provides false) {
+                    AccountSettingsScreen(
+                        state = AccountSettingsUiState(user = user(), loading = false),
+                        actions = settingsActions().copy(openExternalUri = { opened += it }),
+                        onBack = {},
+                        hostedProviders = false,
+                        about = AccountAboutInfo(versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE.toLong()),
+                    )
+                }
+            }
+        }
+        val page = compose.onNode(hasScrollAction())
+        page.performScrollToNode(hasText("Licenses and notices"))
+        compose.onNodeWithText("Source code").assertIsDisplayed()
+        compose.waitForIdle()
+        captureReleaseScreen("android-settings")
+        compose.onNodeWithText("What's new").performClick()
+        compose.onNodeWithText("View source on GitHub").assertIsDisplayed()
+        compose.waitForIdle()
+        captureReleaseScreen("android-whats-new")
+        compose.onNodeWithText("View source on GitHub").performClick()
+        compose.onNodeWithText("Done").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(source), opened)
+            inputMode.requestInputMode(InputMode.Keyboard)
+        }
+        compose.onNodeWithText("Source code").requestFocus().assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        compose.runOnIdle { assertEquals(listOf(source, source), opened) }
     }
 
     @Test
@@ -431,5 +484,18 @@ class AccountExperienceInstrumentedTest {
             signOut = {},
             retryOperation = {},
             dismissFeedback = {},
+            openExternalUri = {},
         )
+}
+
+internal fun captureReleaseScreen(name: String) {
+    if (InstrumentationRegistry.getArguments().getString("captureReleaseScreens") != "true") return
+    val device = InstrumentationRegistry.getInstrumentation()
+    val directory = requireNotNull(device.targetContext.getExternalFilesDir("release-screens"))
+    val image = requireNotNull(device.uiAutomation.takeScreenshot())
+    try {
+        File(directory, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    } finally {
+        image.recycle()
+    }
 }

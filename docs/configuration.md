@@ -38,7 +38,7 @@ Setting `BOARDS_OFFICIAL` with `-P` or in `gradle.properties` has no effect. Onl
 | Independent server and provider settings | Gradle project property, then the process variable with the same name, then the defaults below. Managed builds ignore these settings. |
 | Studio managed registrations | External `managed.properties` only. Old provider variables and project properties cannot replace the registered identities. |
 | Studio Firebase Android client keys | Matching `KANBAN_FIREBASE_API_KEY_*` process variable, then the same key in the Gradle **user home** `gradle.properties`. An empty process value masks the saved value. |
-| Version | Studio uses [release-versions.json](../release-versions.json). Independent and managed environment builds use `KANBAN_VERSION_CODE` and `KANBAN_VERSION_NAME` from the process environment or the defaults below. |
+| Version | All builds default to [release-versions.json](../release-versions.json). Independent and managed CI builds can override the version in the process environment. |
 | Play Local API only | Gradle property `kanban.playLocalApiBaseUrl`, then `KANBAN_PLAY_LOCAL_API_BASE_URL`. Neither changes the standard Staging or Production endpoint. |
 
 ## Pick your inputs
@@ -55,7 +55,7 @@ The app reads these settings at **build time**. Keep client secrets, server keys
 | `BOARDS_GOOGLE_SERVER_CLIENT_ID` | Empty | Google's web client ID for the API audience. Register the package and certificate separately. |
 | `BOARDS_APPLE_ENABLED` | `false` | Set to `true` for your server's Apple web flow. Register the matching callback first. |
 | `BOARDS_SUPPORT_URL`, `BOARDS_PRIVACY_URL` | Empty | Optional public HTTPS pages in Account settings. Empty hides the respective link. |
-| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `1`, `1.0.3-local` | Process environment for independent and managed CI builds. A local managed profile reads `release-versions.json` instead. Increase the integer code for an update and set its display version. The independent flavor appends `-community` to the version name. |
+| `KANBAN_VERSION_CODE`, `KANBAN_VERSION_NAME` | `release-versions.json` | Set both values for an independent or managed CI override. A managed Studio profile always uses the file. Increase the integer code for an update. The independent flavor appends `-community` to the version name. |
 
 ## Use another server
 

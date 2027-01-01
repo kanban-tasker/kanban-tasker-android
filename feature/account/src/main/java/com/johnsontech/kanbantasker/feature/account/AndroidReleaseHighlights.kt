@@ -1,5 +1,7 @@
 package com.johnsontech.kanbantasker.feature.account
 
+internal const val ANDROID_SOURCE_URL = "https://github.com/kanban-tasker/kanban-tasker-android"
+
 internal data class AndroidReleaseHighlight(
     val title: String,
     val message: String,
@@ -7,25 +9,18 @@ internal data class AndroidReleaseHighlight(
 
 /** Update alongside the next Android release; do not copy another platform's version or features. */
 internal object AndroidReleaseHighlights {
+    // Change with the notes so rebuilding the same release never repeats the announcement.
+    const val ID = "android-open-source"
+
+    fun shouldShowAfterUpgrade(seen: String?, firstInstallTime: Long, lastUpdateTime: Long): Boolean =
+        seen != ID && firstInstallTime > 0 && lastUpdateTime > firstInstallTime
+
     val current =
         listOf(
             AndroidReleaseHighlight(
-                "Choose how much detail you see",
-                "Switch Board, Today, My Plate and Calendar cards between Compact and Detailed. " +
-                    "Each view remembers your choice on this device.",
-            ),
-            AndroidReleaseHighlight(
-                "Check off steps where you work",
-                "Complete checklist steps directly on Detailed cards. Updates preserve changes made from your other devices.",
-            ),
-            AndroidReleaseHighlight(
-                "More control over Kora responses",
-                "Report a specific response, review what will be shared and send it through Feedback. " +
-                    "Interrupted requests keep their recovery options.",
-            ),
-            AndroidReleaseHighlight(
-                "A clearer Android experience",
-                "Refined phone and tablet controls, improved keyboard layouts, and updated launcher and notification icons.",
+                "Kanban Tasker is now open source",
+                "Explore the Android code, report an issue or contribute a change on GitHub. " +
+                    "You can always find the link under More → Account settings → About → Source code.",
             ),
         )
 }
