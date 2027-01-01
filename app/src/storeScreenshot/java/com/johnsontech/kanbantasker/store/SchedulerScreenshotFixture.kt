@@ -16,14 +16,14 @@ import java.time.ZoneOffset
 internal fun schedulerScreenshotState() =
     SchedulerUiState(
         selectedWorkspaceId = StoreScreenshotFixtures.workspace.id,
-        selectedDate = LocalDate.of(2026, 9, 16),
-        today = LocalDate.of(2026, 9, 16),
+        selectedDate = LocalDate.of(2027, 9, 16),
+        today = LocalDate.of(2027, 9, 16),
         zoneId = ZoneOffset.UTC,
         mode = SchedulerMode.DAY,
         agenda =
             ScheduleAgenda(
                 from = screenshotInstant("00:00"),
-                to = InstantValue(Instant.parse("2026-09-17T00:00:00Z")),
+                to = InstantValue(Instant.parse("2027-09-17T00:00:00Z")),
                 occurrences =
                     listOf(
                         screenshotBlock(501, "08:00", "09:00"),
@@ -56,7 +56,7 @@ private fun screenshotBlock(
     )
 }
 
-private fun screenshotInstant(time: String) = InstantValue(Instant.parse("2026-09-16T$time:00Z"))
+private fun screenshotInstant(time: String) = InstantValue(Instant.parse("2027-09-16T$time:00Z"))
 
 internal fun schedulerScreenshotActions() =
     SchedulerActions(

@@ -33,7 +33,7 @@ object CalendarPresentationPolicy {
         val formatter = DateTimeFormatter.ofPattern("EEE", locale)
         return List(DAYS_PER_WEEK) { offset ->
             LocalDate
-                .of(2026, 1, 5)
+                .of(2027, 1, 4)
                 .with(first)
                 .plusDays(offset.toLong())
                 .format(formatter)

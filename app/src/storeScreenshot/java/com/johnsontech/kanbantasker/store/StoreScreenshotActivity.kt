@@ -159,9 +159,9 @@ private fun calendarState() =
     CalendarUiState(
         agenda = StoreScreenshotFixtures.calendarAgenda,
         workspaceId = StoreScreenshotFixtures.workspace.id,
-        month = YearMonth.of(2026, 9),
-        selectedDate = LocalDate.of(2026, 9, 16),
-        today = LocalDate.of(2026, 9, 16),
+        month = YearMonth.of(2027, 9),
+        selectedDate = LocalDate.of(2027, 9, 16),
+        today = LocalDate.of(2027, 9, 16),
         loading = false,
     )
 
