@@ -131,6 +131,7 @@ data class AccountSettingsActions(
     val signOut: () -> Unit,
     val retryOperation: () -> Unit,
     val dismissFeedback: () -> Unit,
+    val openExternalUri: (String) -> Unit,
     val openPrivacy: (() -> Unit)? = null,
     val openSupport: (() -> Unit)? = null,
     val openPlayReview: () -> Unit = {},

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Feedback
@@ -122,7 +123,13 @@ internal fun AboutSettings(
             leadingContent = { KanbanTaskerLogo(Modifier.size(48.dp), contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
-        WhatsNewSettings(about)
+        WhatsNewSettings(about, actions.openExternalUri)
+        AboutDestination(
+            label = "Source code",
+            icon = Icons.Outlined.Code,
+            onClick = { actions.openExternalUri(ANDROID_SOURCE_URL) },
+            supportingText = "Explore the Android project on GitHub",
+        )
         AboutDestination("Licenses and notices", Icons.Outlined.Description, { showNotices = true })
         actions.openPrivacy?.let { AboutDestination("Privacy policy", Icons.Outlined.PrivacyTip, it) }
         actions.openSupport?.let { AboutDestination("Support", Icons.Outlined.SupportAgent, it) }

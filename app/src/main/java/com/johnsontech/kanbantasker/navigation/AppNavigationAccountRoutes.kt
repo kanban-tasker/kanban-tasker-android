@@ -151,6 +151,7 @@ private fun AppNavigationHost.accountSettingsActions(
     signOut = platform.logout,
     retryOperation = { retryAccountSettingsOperation(viewModel) },
     dismissFeedback = viewModel::consumeOperationFeedback,
+    openExternalUri = platform.openExternalUri,
     openPrivacy = BuildConfig.PRIVACY_URL.takeIf { it.isNotBlank() }?.let { url -> { platform.browserAuth.launch(activity, url) } },
     openSupport = BuildConfig.SUPPORT_URL.takeIf { it.isNotBlank() }?.let { url -> { platform.browserAuth.launch(activity, url) } },
     openPlayReview = platform.openPlayListing,

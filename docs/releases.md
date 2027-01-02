@@ -22,3 +22,21 @@ The initial entries carry forward earlier release records. A store submission ca
 [Sync Main To Develop](../.github/workflows/sync-main-to-develop.yml) then opens or reuses a pull request to bring the released revision back into `develop`. Review the PR and choose **Create a merge commit**. To retry synchronization after a successful release, run the sync workflow on `main` with the existing stable tag, including its `v` prefix.
 
 Both workflows require Actions to be enabled on the named public upstream repository. Private copies and forks skip the release jobs. For a fork's own release process, review the repository name, numeric ID, tag policy and workflow permissions first. Pull requests from forks cannot trigger an upstream release.
+
+## Dependency inventories
+
+For new stable releases, download `kanban-tasker-android.cdx.json` from the GitHub release. These CycloneDX 1.6 JSON files list the dependencies resolved at the release commit. Each file records the repository tag, commit and component version. See [compatibility checks](../COMPATIBILITY.md) for the client and server combinations tested. Older releases can predate this workflow.
+
+Use JDK 21 with the Android SDK, accepted SDK licenses and ANDROID_HOME set. Gradle resolves the independent communityRelease runtime classpath including transitive packages and platform constraints. The placeholder origins only configure this task. It does not sign or inspect an APK or include managed-only dependencies.
+
+To reproduce the inventory, use a clean checkout of a stable tag that contains the [generator](../scripts/release-sbom.py). Run the following from the repository root with Python 3.11 or later in a Bash shell. The output directory must be new.
+
+```sh
+tag=$(git describe --tags --exact-match --match 'v[0-9]*')
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'ndk;27.2.12479018'
+./gradlew --no-daemon --no-configuration-cache -I scripts/inventory.gradle \
+  -PBOARDS_API=https://api.example.org -PBOARDS_WEB=https://boards.example.org :app:releaseInventory
+python -I scripts/release-sbom.py "$tag" "$(git rev-parse HEAD)"
+```
+
+Compare the SHA-256 hashes with the GitHub release asset digests. The read-only job resolves dependencies. The release job checks the tag and commit before attachment. A retry can fill in a missing asset. If an existing digest differs, investigate the discrepancy and keep the original asset.

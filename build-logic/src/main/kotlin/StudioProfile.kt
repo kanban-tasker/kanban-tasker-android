@@ -3,6 +3,16 @@ import java.security.KeyStore
 import java.security.MessageDigest
 import java.util.Properties
 
+data class AndroidReleaseVersion(val name: String, val code: Int) {
+    companion object {
+        fun parse(release: String): AndroidReleaseVersion {
+            val version = Regex("""\{\s*"android"\s*:\s*"(\d+\.\d+\.\d+)\+([1-9]\d*)"\s*}""")
+                .matchEntire(release.trim()) ?: error("Expected Android X.Y.Z+code in release-versions.json.")
+            return AndroidReleaseVersion(version.groupValues[1], version.groupValues[2].toInt())
+        }
+    }
+}
+
 /** Explicit checkout-local opt-in. Only non-secret application metadata belongs in this file. */
 class StudioProfile private constructor(private val fields: Map<String, String>) {
     val versionName = fields.getValue("KANBAN_VERSION_NAME")
@@ -120,10 +130,9 @@ class StudioProfile private constructor(private val fields: Map<String, String>)
                     require(values.getValue("KANBAN_LAST_CODE_$target").toInt() > 0)
                 }
             }
-            val version = Regex("""\{\s*"android"\s*:\s*"(\d+\.\d+\.\d+)\+([1-9]\d*)"\s*}""")
-                .matchEntire(release.trim()) ?: error("Expected Android X.Y.Z+code in release-versions.json.")
-            values["KANBAN_VERSION_NAME"] = version.groupValues[1]
-            values["KANBAN_VERSION_CODE"] = version.groupValues[2]
+            val version = AndroidReleaseVersion.parse(release)
+            values["KANBAN_VERSION_NAME"] = version.name
+            values["KANBAN_VERSION_CODE"] = version.code.toString()
             return StudioProfile(values)
         }
     }

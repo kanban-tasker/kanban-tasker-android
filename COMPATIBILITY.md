@@ -36,3 +36,22 @@ Keep the prior client in server acceptance tests. For recovery, first test a for
 ## Regression checks
 
 Check initial sign-in, cancel, retry and restoration after process death. Compare Today in both layouts, including an all-day task and a task across midnight. Exercise an account switch while a read is pending. Validate that a temporary access conflict may repeat the unanchored Today read once and that a denial never triggers a purchase or opens a workspace. Use simulated responses for payment tests.
+
+## Compatibility checks for v0.1.0
+
+From a full clone of this repository, open the exact source used for these checks in a new sibling directory. Run in Bash with an unused destination.
+
+```sh
+git fetch --no-tags origin refs/tags/v0.1.0 &&
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "d995a6e0a9d33441c0c1b0430fe9a806c7f24b9b" &&
+  git worktree add --detach ../kanban-tasker-android-v0.1.0 d995a6e0a9d33441c0c1b0430fe9a806c7f24b9b
+```
+
+Version code 6360 describes the recorded app build. Check the installed code on your test device before attempting an in-place upgrade. Keep the package ID, signing certificate, API origin and sign-in mode stable.
+
+| Client | Counterpart | What was verified |
+| --- | --- | --- |
+| Android 1.0.5, version code 6360 | Microsoft authority selection | Four local tests covered tenant selection, support for personal accounts where configured and rejection of malformed tenant settings. |
+| Android 1.0.5, version code 6360 | Independent callback policy | Two local tests checked verification of known callback flows and the Microsoft To Do callback with Apple sign-in disabled. |
+
+Another 31 build configuration tests passed. These tests used local configuration. Before distributing a signed build, test its actual redirect registration, sign-in, session recovery and workspace access against [API 2.1.54](https://github.com/kanban-tasker/kanban-tasker/tree/v0.1.0).
