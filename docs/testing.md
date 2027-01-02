@@ -51,4 +51,8 @@ Use the API's independent disposable installation, with one browser-enabled emul
 
 Use an isolated device with test data. Install the same package signed with the same key and a higher version code using `adb -s "$ANDROID_SERIAL" install -r -t path/to/update.apk`. Confirm the existing workspace, attachment, filters and pending edits survive. Changing the API origin or sign-in mode can change the package. That tests a fresh installation. A locally signed build cannot establish Play upgrade compatibility.
 
+Run `WhatsNewInstrumentedTest` and `AccountExperienceInstrumentedTest` on both a fresh and an upgraded community installation. The first checks Android’s actual installation timestamps with a test preferences file. The second verifies that both GitHub links open the Android repository without requiring billing or configured support links. Add `-e captureReleaseScreens true` to the instrumentation command for optional screenshots with fictional data in the app’s external files directory under `release-screens`.
+
+For a signed-in upgrade, confirm that Today shows the current release notes once after other announcements clear. Dismiss the sheet and reopen the app. The sheet should stay closed. **More → Account settings → About → What's new** remains available on fresh and upgraded installations.
+
 [Configure the client](configuration.md) · [Architecture](architecture.md)

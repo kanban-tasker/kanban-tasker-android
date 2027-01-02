@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.johnsontech.kanbantasker.BuildConfig
 import com.johnsontech.kanbantasker.announcements.GlobalAnnouncementActions
 import com.johnsontech.kanbantasker.announcements.GlobalAnnouncementCoordinator
 import com.johnsontech.kanbantasker.announcements.GlobalAnnouncementHost
@@ -32,6 +33,7 @@ import com.johnsontech.kanbantasker.core.model.DownloadedAttachment
 import com.johnsontech.kanbantasker.core.model.KanbanTask
 import com.johnsontech.kanbantasker.core.ui.ErrorState
 import com.johnsontech.kanbantasker.feature.account.AccountFlowCoordinator
+import com.johnsontech.kanbantasker.feature.account.UpgradeWhatsNew
 import com.johnsontech.kanbantasker.feature.agenda.CalendarViewModel
 import com.johnsontech.kanbantasker.feature.agenda.MyPlateViewModel
 import com.johnsontech.kanbantasker.feature.agenda.SchedulerViewModel
@@ -144,6 +146,11 @@ internal class AppNavigationHost(
         }
         val topLevel = current.topLevelDestination()
         val announcementState by models.announcements.state.collectAsState()
+        if (current == AppRoute.Today && announcementState.current == null &&
+            !announcementState.refreshing && announcementState.error == null
+        ) {
+            UpgradeWhatsNew(BuildConfig.VERSION_NAME, platform.openExternalUri)
+        }
         GlobalAnnouncementHost(
             state = announcementState,
             actions =
